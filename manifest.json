@@ -5,7 +5,7 @@
   "description": "Campus Room Map & Navigation for IIM Calcutta",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#00012e",
+  "background_color": "#ffffff",
   "theme_color": "#00012e",
   "icons": [
     {
