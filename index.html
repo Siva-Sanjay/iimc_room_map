@@ -15,7 +15,7 @@
   <meta name="twitter:description" content="Campus Room Map & Navigation for IIM Calcutta" />
   <meta name="twitter:image" content="https://joka-compass.vercel.app/icons/banner.png" />
   <title>Joka Compass</title>
-  <link rel="icon" type="image/svg+xml" href="app_icon.png">
+  <link rel="icon" type="image/png" href="icons/app_icon.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -178,16 +178,25 @@
       margin-bottom: 0px;
     }
     .header-branding h1 {
-      font-size: 16px;
+      font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 17px;
       font-weight: 700;
-      letter-spacing: -0.4px;
+      letter-spacing: -0.3px;
       color: #ffffff;
       margin: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 0px;
       line-height: 1.2;
+    }
+    .brand-j-logo {
+      height: 21px;
+      width: auto;
+      display: inline-block;
+      margin-right: -1px;
+      transform: translateY(1px);
+      overflow: visible;
     }
     .compass-icon {
       font-size: 16px;
@@ -988,12 +997,14 @@
       justify-content: center;
     }
     .tab-panel-branding {
-      font-size: 16px;
+      font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 17px;
       font-weight: 700;
+      letter-spacing: -0.3px;
       color: #ffffff;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 0px;
     }
 
     .tab-panel-title {
@@ -1643,7 +1654,35 @@
 
 <div id="controls">
   <div class="header-branding">
-    <h1><span class="compass-icon">🧭</span> Joka Compass</h1>
+    <h1><svg class="brand-j-logo" xmlns="http://www.w3.org/2000/svg" viewBox="14 14 72 100" role="img" aria-label="J Compass Logo" style="display: inline-block; background-color: transparent;">
+  <!-- Seamless 130° arc at exact R = 19 that completes the J's inner circle -->
+  <path
+    d="M 37.79 63.45 A 19 19 0 0 1 69 78"
+    fill="none"
+    stroke="rgba(59, 130, 246, 0.14)"
+    stroke-width="2.2"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+  />
+
+  <!-- Full static J outline -->
+  <path
+    d="M 69 14 H 86 V 78 A 36 36 0 1 1 26.86 50.42 L 37.79 63.45 A 19 19 0 1 0 69 78 Z"
+    fill="#fff"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+  />
+
+  <!-- Borderless compass needle centered at (50, 78), tilted 30deg and scaled 1.8x -->
+  <g transform="translate(50 78) rotate(30) scale(1.8) translate(-50 -78)">
+    <!-- Top triangle (Red) -->
+    <polygon points="50,62.5 53.4,78 46.6,78" fill="#ef4444" />
+    <!-- Bottom triangle (Blue) -->
+    <polygon points="50,93.5 53.4,78 46.6,78" fill="#3b82f6" />
+    <!-- Center pivot pin -->
+    <circle cx="50" cy="78" r="2" fill="#ffffff" />
+  </g>
+</svg>oka Compass</h1>
     <p class="author-tag">By <a href="https://www.linkedin.com/in/r-siva-sanjay/" target="_blank" rel="noopener noreferrer">Siva Sanjay</a></p>
   </div>
   <div class="controls-inputs-row">
@@ -1673,7 +1712,35 @@
 <!-- NEAR ME TOP FILTER BAR WITH DARK THEME AND JOKA COMPASS BRANDING -->
 <div id="nearMeBar">
   <div class="header-branding">
-    <h1><span class="compass-icon">🧭</span> Joka Compass</h1>
+    <h1><svg class="brand-j-logo" xmlns="http://www.w3.org/2000/svg" viewBox="14 14 72 100" role="img" aria-label="J Compass Logo" style="display: inline-block; background-color: transparent;">
+  <!-- Seamless 130° arc at exact R = 19 that completes the J's inner circle -->
+  <path
+    d="M 37.79 63.45 A 19 19 0 0 1 69 78"
+    fill="none"
+    stroke="rgba(59, 130, 246, 0.14)"
+    stroke-width="2.2"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+  />
+
+  <!-- Full static J outline -->
+  <path
+    d="M 69 14 H 86 V 78 A 36 36 0 1 1 26.86 50.42 L 37.79 63.45 A 19 19 0 1 0 69 78 Z"
+    fill="#fff"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+  />
+
+  <!-- Borderless compass needle centered at (50, 78), tilted 30deg and scaled 1.8x -->
+  <g transform="translate(50 78) rotate(30) scale(1.8) translate(-50 -78)">
+    <!-- Top triangle (Red) -->
+    <polygon points="50,62.5 53.4,78 46.6,78" fill="#ef4444" />
+    <!-- Bottom triangle (Blue) -->
+    <polygon points="50,93.5 53.4,78 46.6,78" fill="#3b82f6" />
+    <!-- Center pivot pin -->
+    <circle cx="50" cy="78" r="2" fill="#ffffff" />
+  </g>
+</svg>oka Compass</h1>
     <p class="author-tag">By <a href="https://www.linkedin.com/in/r-siva-sanjay/" target="_blank" rel="noopener noreferrer">Siva Sanjay</a></p>
   </div>
   <div class="nearme-pills-grid" id="nearMePillsGrid"></div>
@@ -1689,7 +1756,35 @@
 <!-- TAB 3: CAMPUS TOUR PANEL -->
 <div id="panelTour" class="tab-panel-overlay">
   <div class="tab-panel-top-banner">
-    <div class="tab-panel-branding"><span class="compass-icon">🧭</span> Joka Compass</div>
+    <div class="tab-panel-branding"><svg class="brand-j-logo" xmlns="http://www.w3.org/2000/svg" viewBox="14 14 72 100" role="img" aria-label="J Compass Logo" style="display: inline-block; background-color: transparent;">
+  <!-- Seamless 130° arc at exact R = 19 that completes the J's inner circle -->
+  <path
+    d="M 37.79 63.45 A 19 19 0 0 1 69 78"
+    fill="none"
+    stroke="rgba(59, 130, 246, 0.14)"
+    stroke-width="2.2"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+  />
+
+  <!-- Full static J outline -->
+  <path
+    d="M 69 14 H 86 V 78 A 36 36 0 1 1 26.86 50.42 L 37.79 63.45 A 19 19 0 1 0 69 78 Z"
+    fill="#fff"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+  />
+
+  <!-- Borderless compass needle centered at (50, 78), tilted 30deg and scaled 1.8x -->
+  <g transform="translate(50 78) rotate(30) scale(1.8) translate(-50 -78)">
+    <!-- Top triangle (Red) -->
+    <polygon points="50,62.5 53.4,78 46.6,78" fill="#ef4444" />
+    <!-- Bottom triangle (Blue) -->
+    <polygon points="50,93.5 53.4,78 46.6,78" fill="#3b82f6" />
+    <!-- Center pivot pin -->
+    <circle cx="50" cy="78" r="2" fill="#ffffff" />
+  </g>
+</svg>oka Compass</div>
   </div>
   <h2 class="tab-panel-title"> 🗺️ Campus Tour Guide</h2>
   <p class="tab-panel-desc">Select a guided tour below to explore Joka step-by-step.</p>
@@ -1715,7 +1810,35 @@
 <!-- TAB 4: SAVED LOCATIONS PANEL -->
 <div id="panelSaved" class="tab-panel-overlay">
   <div class="tab-panel-top-banner">
-    <div class="tab-panel-branding"><span class="compass-icon">🧭</span> Joka Compass</div>
+    <div class="tab-panel-branding"><svg class="brand-j-logo" xmlns="http://www.w3.org/2000/svg" viewBox="14 14 72 100" role="img" aria-label="J Compass Logo" style="display: inline-block; background-color: transparent;">
+  <!-- Seamless 130° arc at exact R = 19 that completes the J's inner circle -->
+  <path
+    d="M 37.79 63.45 A 19 19 0 0 1 69 78"
+    fill="none"
+    stroke="rgba(59, 130, 246, 0.14)"
+    stroke-width="2.2"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+  />
+
+  <!-- Full static J outline -->
+  <path
+    d="M 69 14 H 86 V 78 A 36 36 0 1 1 26.86 50.42 L 37.79 63.45 A 19 19 0 1 0 69 78 Z"
+    fill="#fff"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+  />
+
+  <!-- Borderless compass needle centered at (50, 78), tilted 30deg and scaled 1.8x -->
+  <g transform="translate(50 78) rotate(30) scale(1.8) translate(-50 -78)">
+    <!-- Top triangle (Red) -->
+    <polygon points="50,62.5 53.4,78 46.6,78" fill="#ef4444" />
+    <!-- Bottom triangle (Blue) -->
+    <polygon points="50,93.5 53.4,78 46.6,78" fill="#3b82f6" />
+    <!-- Center pivot pin -->
+    <circle cx="50" cy="78" r="2" fill="#ffffff" />
+  </g>
+</svg>oka Compass</div>
   </div>
   <h2 class="tab-panel-title"> ❤ Saved Locations</h2>
   <p class="tab-panel-desc">Your favorited rooms, spots, and bookmarked campus locations appear below.</p>
@@ -1725,7 +1848,35 @@
 <!-- TAB 5: ABOUT PANEL (MAGAZINE HERO OVERLAY) -->
 <div id="panelAbout" class="tab-panel-overlay">
   <div class="tab-panel-top-banner">
-    <div class="tab-panel-branding"><span class="compass-icon">🧭</span> Joka Compass</div>
+    <div class="tab-panel-branding"><svg class="brand-j-logo" xmlns="http://www.w3.org/2000/svg" viewBox="14 14 72 100" role="img" aria-label="J Compass Logo" style="display: inline-block; background-color: transparent;">
+  <!-- Seamless 130° arc at exact R = 19 that completes the J's inner circle -->
+  <path
+    d="M 37.79 63.45 A 19 19 0 0 1 69 78"
+    fill="none"
+    stroke="rgba(59, 130, 246, 0.14)"
+    stroke-width="2.2"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+  />
+
+  <!-- Full static J outline -->
+  <path
+    d="M 69 14 H 86 V 78 A 36 36 0 1 1 26.86 50.42 L 37.79 63.45 A 19 19 0 1 0 69 78 Z"
+    fill="#fff"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+  />
+
+  <!-- Borderless compass needle centered at (50, 78), tilted 30deg and scaled 1.8x -->
+  <g transform="translate(50 78) rotate(30) scale(1.8) translate(-50 -78)">
+    <!-- Top triangle (Red) -->
+    <polygon points="50,62.5 53.4,78 46.6,78" fill="#ef4444" />
+    <!-- Bottom triangle (Blue) -->
+    <polygon points="50,93.5 53.4,78 46.6,78" fill="#3b82f6" />
+    <!-- Center pivot pin -->
+    <circle cx="50" cy="78" r="2" fill="#ffffff" />
+  </g>
+</svg>oka Compass</div>
   </div>
   
   <div class="about-mag-hero-wrapper">
@@ -2693,9 +2844,10 @@
       nearMeBar.style.display = (tabName === 'nearme') ? 'flex' : 'none';
     }
 
+    const hasRoomQuery = new URLSearchParams(window.location.search).has('room');
     if (tabName !== 'nearme') {
       clearMarkers();
-    } else {
+    } else if (!hasRoomQuery) {
       closeRouteNavigation(false);
     }
 
@@ -2725,7 +2877,7 @@
     if (tabName === 'nearme') {
       if (!isNearMeLoaded) {
         window.nearMeLoadToken = startCancellableLoader(true, pushToHistory);
-      } else if (activeNearMeCategory) {
+      } else if (!hasRoomQuery && activeNearMeCategory) {
         filterNearMe(activeNearMeCategory, true);
       }
     } else if (!isNearMeLoaded && isRoomsLoaded && isPathsLoaded) {
@@ -3235,9 +3387,13 @@
       checkInitialDataReady();
 
       const nearMeBar = document.getElementById('nearMeBar');
+      const urlParams = new URLSearchParams(window.location.search);
+      const roomParam = urlParams.get('room');
       if (nearMeBar && nearMeBar.style.display === 'flex') {
         if (!window.nearMeLoadToken || finishCancellableLoader(window.nearMeLoadToken)) {
-          if (activeNearMeCategory) {
+          if (roomParam) {
+            checkUrlSearchParam();
+          } else if (activeNearMeCategory) {
             filterNearMe(activeNearMeCategory, true);
           }
         }
@@ -3455,7 +3611,7 @@
                 Directions
               </a>
               
-              <button id="heartBtn_${loc.Loc_ID}" class="btn-square btn-heart ${isSaved ? 'saved' : ''}" onclick="toggleSaveLocation({id:'${loc.Loc_ID}', type:'NEAR_ME', name:'${safeNameForAttr}', category:'${loc.Category||category}', floor:'${safeFloorForAttr}', details:'${safeDetailsForAttr}', lat:${lat}, lng:${lng}})" title="Save Location">
+              <button id="heartBtn_${loc.Loc_ID}" class="btn-square btn-heart ${isSaved ? 'saved' : ''}" onclick="toggleSaveLocation({id:'${loc.Loc_ID}', type:'NEAR_ME', name:'${safeNameForAttr}', category:'${loc.Category || category}', floor:'${safeFloorForAttr}', details:'${safeDetailsForAttr}', lat:${lat}, lng:${lng}})" title="Save Location">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                 </svg>
@@ -3952,14 +4108,13 @@
       const roomParam = urlParams.get('room');
       const searchInput = document.getElementById('search');
       if (searchInput) searchInput.value = roomParam;
-      
-      const cleanParam = normalizeText(roomParam);
-      const matchedRoom = allRooms.find(r => 
-        normalizeText(r.Room_ID) === cleanParam || 
-        normalizeText(r.Room_Number || r['Room Number']) === cleanParam ||
-        normalizeText(r.Room_Name) === cleanParam
-      );
-      performSearch(true, matchedRoom);
+
+      const found = findLocationByParam(roomParam);
+      if (found && found.source === 'NEAR_ME') {
+        openNearMeItemFromUrl(found.item, true);
+      } else {
+        performSearch(true, found ? found.item : null);
+      }
     }
   });
 
@@ -4090,6 +4245,124 @@
     }, 2000);
   }
 
+  function findLocationByParam(roomParam) {
+    if (!roomParam) return null;
+    const cleanParam = normalizeText(roomParam);
+
+    const matchedRoom = allRooms.find(r =>
+      normalizeText(r.Room_ID) === cleanParam ||
+      normalizeText(r.Room_Number || r['Room Number']) === cleanParam ||
+      normalizeText(r.Room_Name) === cleanParam
+    );
+    if (matchedRoom) {
+      return { source: 'ROOM', item: matchedRoom };
+    }
+
+    const matchedNearMe = allNearMeItems.find(n =>
+      normalizeText(n.Loc_ID) === cleanParam ||
+      normalizeText(n.Room_Name) === cleanParam
+    );
+    if (matchedNearMe) {
+      return { source: 'NEAR_ME', item: matchedNearMe };
+    }
+
+    // Partial match fallback across both sheets
+    const partialRoom = allRooms.find(r =>
+      normalizeText(r.Room_Name).includes(cleanParam) ||
+      normalizeText(r.Room_Number || r['Room Number']).includes(cleanParam)
+    );
+    if (partialRoom) {
+      return { source: 'ROOM', item: partialRoom };
+    }
+
+    const partialNearMe = allNearMeItems.find(n =>
+      normalizeText(n.Room_Name).includes(cleanParam)
+    );
+    if (partialNearMe) {
+      return { source: 'NEAR_ME', item: partialNearMe };
+    }
+
+    return null;
+  }
+
+  function openNearMeItemFromUrl(loc, fromUrl = false) {
+    const lat = parseFloat(loc.Latitude);
+    const lng = parseFloat(loc.Longitude);
+    if (isNaN(lat) || isNaN(lng)) return;
+
+    const category = (loc.Category || activeNearMeCategory || '').trim();
+    if (category) {
+      activeNearMeCategory = category;
+      document.querySelectorAll('#nearMePillsGrid .nearme-pill').forEach(pill => {
+        pill.classList.toggle('active', pill.dataset.category.trim().toLowerCase() === category.toLowerCase());
+      });
+    }
+
+    clearMarkers();
+    const locId = loc.Loc_ID || loc.Room_Name || 'Location';
+    const titleText = loc.Room_Name || loc.Loc_ID || 'Location';
+    const poiIcon = createCustomPoiMarker(category);
+    const marker = L.marker([lat, lng], { icon: poiIcon, interactive: true }).addTo(map);
+    activeMarkers.push(marker);
+
+    const isSaved = isLocationSaved(locId);
+    const safeDetailsForAttr = escapeJsAttr(loc.Details);
+    const safeNameForAttr = escapeJsAttr(titleText);
+    const safeFloorForAttr = escapeJsAttr(loc.Floor || 'Ground Floor');
+    const safeCatAttr = escapeJsAttr(category);
+
+    const popupContent = `
+      <div>
+        <div class="popup-header">
+          <span class="badge-location"><span class="badge-dot"></span> ${category || 'Location'}</span>
+        </div>
+        
+        <h2 class="popup-title">${titleText}</h2>
+        <div class="popup-subtitle">${loc.Floor || 'Ground Floor'} ${loc.Details ? `• ${loc.Details}` : ''}</div>
+    
+        <div class="popup-actions">
+          <a href="javascript:void(0)" onclick="getDirections(${lat}, ${lng}, '${safeNameForAttr}', 'Near Me')" class="btn-open-maps">
+            Directions
+          </a>
+          
+          <button id="heartBtn_${locId}" class="btn-square btn-heart ${isSaved ? 'saved' : ''}" onclick="toggleSaveLocation({id:'${escapeJsAttr(locId)}', type:'NEAR_ME', name:'${safeNameForAttr}', category:'${safeCatAttr}', floor:'${safeFloorForAttr}', details:'${safeDetailsForAttr}', lat:${lat}, lng:${lng}})" title="Save Location">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </button>
+    
+          <button class="btn-square" onclick="copyRoomUrl(this, '${escapeJsAttr(locId)}')" title="Share Link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    `;
+
+    marker.bindPopup(popupContent, { autoPan: false });
+    const zoomLevel = 20;
+    marker.openPopup();
+
+    const targetPoint = map.project([lat, lng], zoomLevel);
+    const offsetPoint = L.point(targetPoint.x, targetPoint.y - 100);
+    const offsetLatLng = map.unproject(offsetPoint, zoomLevel);
+    map.flyTo(offsetLatLng, zoomLevel, {
+      animate: true,
+      duration: 1.0,
+      easeLinearity: 0.25
+    });
+
+    if (!fromUrl) {
+      const newUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(locId)}`;
+      window.history.replaceState({ path: newUrl }, '', newUrl);
+    }
+  }
+
   function checkUrlSearchParam() {
     const navEntries = performance.getEntriesByType('navigation');
     if (navEntries.length > 0 && navEntries[0].type === 'reload') {
@@ -4098,24 +4371,27 @@
     }
     const urlParams = new URLSearchParams(window.location.search);
     const roomParam = urlParams.get('room');
-    if (roomParam) {
-      const searchInput = document.getElementById('search');
+    if (!roomParam) return;
+
+    // Wait until both Rooms and NearMe sheets have loaded before declaring a room missing
+    if (!isRoomsLoaded || !isNearMeLoaded) {
+      return;
+    }
+
+    const searchInput = document.getElementById('search');
+    const found = findLocationByParam(roomParam);
+
+    if (found && found.source === 'ROOM') {
+      const matchedRoom = found.item;
       if (searchInput) {
-        const cleanParam = normalizeText(roomParam);
-        
-        const matchedRoom = allRooms.find(r => 
-          normalizeText(r.Room_ID) === cleanParam || 
-          normalizeText(r.Room_Number || r['Room Number']) === cleanParam ||
-          normalizeText(r.Room_Name) === cleanParam
-        );
-        if (matchedRoom) {
-          searchInput.value = matchedRoom.Room_Number || matchedRoom['Room Number'] || matchedRoom.Room_Name || roomParam;
-          performSearch(false, matchedRoom);
-        } else {
-          searchInput.value = roomParam;
-          performSearch();
-        }
+        searchInput.value = matchedRoom.Room_Number || matchedRoom['Room Number'] || matchedRoom.Room_Name || roomParam;
       }
+      performSearch(true, matchedRoom);
+    } else if (found && found.source === 'NEAR_ME') {
+      openNearMeItemFromUrl(found.item, true);
+    } else {
+      if (searchInput) searchInput.value = roomParam;
+      performSearch(true);
     }
   }
 
