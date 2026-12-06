@@ -3318,14 +3318,26 @@
     setTimeout(() => splash.remove(), 500);
   }
 
+  let hasHandledInitialUrlParam = false;
+
   function checkInitialDataReady() {
     if (isRoomsLoaded && isPathsLoaded && isNearMeLoaded && isTourLoaded) {
+      if (!hasHandledInitialUrlParam) {
+        hasHandledInitialUrlParam = true;
+        checkUrlSearchParam();
+      }
       requestAnimationFrame(() => dismissStartupSplash());
     }
   }
 
-  // Safety fallback so slow/offline networks never trap the user on the splash screen
-  setTimeout(dismissStartupSplash, 6000);
+  // Safety fallback so completely offline networks never trap the user forever
+  setTimeout(() => {
+    if (!hasHandledInitialUrlParam && (isRoomsLoaded || isNearMeLoaded)) {
+      hasHandledInitialUrlParam = true;
+      checkUrlSearchParam(true);
+    }
+    dismissStartupSplash();
+  }, 20000);
 
   Papa.parse(sheetCsvUrl, {
     download: true,
@@ -3336,7 +3348,6 @@
       isRoomsLoaded = true;
       populateBuildingDropdown();
       renderPlaceLabels();
-      checkUrlSearchParam();
       checkInitialDataReady();
     },
     error: function(err) {
@@ -3391,9 +3402,7 @@
       const roomParam = urlParams.get('room');
       if (nearMeBar && nearMeBar.style.display === 'flex') {
         if (!window.nearMeLoadToken || finishCancellableLoader(window.nearMeLoadToken)) {
-          if (roomParam) {
-            checkUrlSearchParam();
-          } else if (activeNearMeCategory) {
+          if (!roomParam && activeNearMeCategory) {
             filterNearMe(activeNearMeCategory, true);
           }
         }
@@ -4363,7 +4372,7 @@
     }
   }
 
-  function checkUrlSearchParam() {
+  function checkUrlSearchParam(forceRun = false) {
     const navEntries = performance.getEntriesByType('navigation');
     if (navEntries.length > 0 && navEntries[0].type === 'reload') {
       resetUrlToHome();
@@ -4373,8 +4382,8 @@
     const roomParam = urlParams.get('room');
     if (!roomParam) return;
 
-    // Wait until both Rooms and NearMe sheets have loaded before declaring a room missing
-    if (!isRoomsLoaded || !isNearMeLoaded) {
+    // Wait until ALL initial sheets are loaded before resolving the shared link
+    if (!forceRun && (!isRoomsLoaded || !isNearMeLoaded || !isPathsLoaded || !isTourLoaded)) {
       return;
     }
 
