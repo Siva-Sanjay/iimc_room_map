@@ -93,6 +93,215 @@
       max-width: 90%;
     }
 
+    /* ================================================= */
+    /* TOP NAVIGATION DIRECTIONS ISLAND (GOOGLE MAPS)    */
+    /* ================================================= */
+    #directionsTopBar {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3650;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      padding: 10px 12px;
+      border-radius: 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      width: calc(100% - 24px);
+      max-width: 440px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      animation: slideDownNavIsland 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes slideDownNavIsland {
+      from { transform: translate(-50%, -18px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    .dir-island-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .btn-dir-back {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex: 0 0 34px;
+      transition: background 0.18s ease;
+    }
+    .btn-dir-back:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+    .dir-route-icons {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      flex: 0 0 16px;
+    }
+    .dir-dot-origin {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #3b82f6;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35);
+    }
+    .dir-dots-connector {
+      width: 2px;
+      height: 16px;
+      background-image: radial-gradient(circle, #94a3b8 1.2px, transparent 1.3px);
+      background-size: 2px 5px;
+      background-repeat: repeat-y;
+    }
+    .dir-pin-dest {
+      width: 14px;
+      height: 14px;
+      color: #ef4444;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dir-inputs-stack {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      position: relative;
+    }
+    .dir-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+    .dir-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 30px 0 11px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      background: rgba(30, 41, 59, 0.92);
+      color: #ffffff;
+      font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      outline: none;
+      transition: all 0.2s ease;
+      text-overflow: ellipsis;
+    }
+    .dir-input::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+    .dir-input:focus {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.28);
+    }
+    .dir-input.is-my-loc {
+      color: #60a5fa;
+      font-weight: 600;
+    }
+    .dir-input.is-my-loc:focus {
+      color: #2563eb;
+    }
+    .btn-dir-clear {
+      position: absolute;
+      right: 7px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
+      font-size: 13px;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .dir-input-wrap.has-value .btn-dir-clear {
+      display: flex;
+    }
+    .dir-input:focus + .btn-dir-clear {
+      background: #e2e8f0;
+      color: #475569;
+    }
+    .btn-dir-swap {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex: 0 0 34px;
+      transition: all 0.2s ease;
+    }
+    .btn-dir-swap:hover {
+      background: rgba(59, 130, 246, 0.25);
+      color: #ffffff;
+      border-color: #60a5fa;
+    }
+    .dir-suggestions-box {
+      position: relative;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.99);
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      max-height: 235px;
+      overflow-y: auto;
+      display: none;
+      z-index: 3700;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      padding: 4px;
+      margin-top: 2px;
+    }
+    .dir-suggestion-special {
+      font-weight: 600;
+      color: #1d4ed8;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .dir-suggestion-special.map-pick {
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+    .dir-suggestion-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #eff6ff;
+      color: #2563eb;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 22px;
+    }
+    .dir-suggestion-icon.pin {
+      background: #fef2f2;
+      color: #ef4444;
+    }
+
     /* splash loader */
     #startupSplash {
     position: fixed;
@@ -591,11 +800,16 @@
       font-weight: 600;
       color: rgba(0,0,0,0.90);
     }
+    .manual-picker-actions {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
     .btn-confirm-location {
       background: #01453b;
       color: white;
       border: none;
-      width: 100%;
+      flex: 1;
       padding: 10px;
       border-radius: 10px;
       font-size: 13px;
@@ -605,6 +819,16 @@
     }
     .btn-confirm-location:hover {
       background: black;
+    }
+    .btn-cancel-picker {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
     }
     #centerCrosshair {
       position: absolute;
@@ -1642,15 +1866,64 @@
   <span id="loaderText">Loading...</span> 
 </div>
 
-<!-- Manual source location picker -->
+<!-- Manual source/destination location picker -->
 <div id="manualPickerUI">
-  <p>Move the map to set your start position</p>
-  <button class="btn-confirm-location" onclick="confirmManualLocation()">Confirm Location</button>
+  <p id="manualPickerLabel">Move the map to set your start position</p>
+  <div class="manual-picker-actions">
+    <button type="button" class="btn-cancel-picker" onclick="cancelManualLocation()">Cancel</button>
+    <button type="button" class="btn-confirm-location" onclick="confirmManualLocation()">Confirm Location</button>
+  </div>
 </div>
 
 <!-- CENTER CROSSHAIR PIN -->
 <div id="centerCrosshair">
   <img class="crosshair-pin" src="/images/loc_pointer.png" alt="" />
+</div>
+
+<!-- GOOGLE MAPS-STYLE DIRECTIONS TOP ISLAND -->
+<div id="directionsTopBar">
+  <div class="dir-island-main">
+    <button type="button" class="btn-dir-back" onclick="closeRouteNavigation(true)" aria-label="Exit navigation" title="Back">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+    </button>
+
+    <div class="dir-route-icons" aria-hidden="true">
+      <span class="dir-dot-origin"></span>
+      <span class="dir-dots-connector"></span>
+      <span class="dir-pin-dest">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+        </svg>
+      </span>
+    </div>
+
+    <div class="dir-inputs-stack">
+      <div class="dir-input-wrap has-value" id="dirSourceWrap">
+        <input type="text" id="dirSourceInput" class="dir-input is-my-loc" value="Your location" placeholder="Choose start location..." autocomplete="off"
+          onfocus="handleDirFieldFocus('source')" oninput="handleDirFieldInput('source')" onkeydown="handleDirFieldKeyDown(event, 'source')">
+        <button type="button" class="btn-dir-clear" onclick="clearDirField('source')" aria-label="Clear start location">×</button>
+      </div>
+      <div class="dir-input-wrap has-value" id="dirDestWrap">
+        <input type="text" id="dirDestInput" class="dir-input" placeholder="Choose destination..." autocomplete="off"
+          onfocus="handleDirFieldFocus('dest')" oninput="handleDirFieldInput('dest')" onkeydown="handleDirFieldKeyDown(event, 'dest')">
+        <button type="button" class="btn-dir-clear" onclick="clearDirField('dest')" aria-label="Clear destination">×</button>
+      </div>
+    </div>
+
+    <button type="button" class="btn-dir-swap" onclick="swapNavigationEndpoints()" aria-label="Swap start and destination" title="Swap start and destination">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="17 1 21 5 17 9"></polyline>
+        <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+        <polyline points="7 23 3 19 7 15"></polyline>
+        <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div id="dirSuggestionsBox" class="dir-suggestions-box"></div>
 </div>
 
 <div id="controls">
@@ -2838,11 +3111,11 @@
     const nearMeBar = document.getElementById('nearMeBar');
 
     if (controls) { 
-      controls.style.display = (tabName === 'home') ? 'block' : 'none';
+      controls.style.display = (tabName === 'home' && !isNavigationActive) ? 'block' : 'none';
       if (tabName === 'home') document.getElementById('search').value = '';
     }
     if (nearMeBar) {
-      nearMeBar.style.display = (tabName === 'nearme') ? 'flex' : 'none';
+      nearMeBar.style.display = (tabName === 'nearme' && !isNavigationActive) ? 'flex' : 'none';
     }
 
     const hasRoomQuery = new URLSearchParams(window.location.search).has('room');
@@ -3128,6 +3401,8 @@
         if (userLocationMarker) map.removeLayer(userLocationMarker);
 
         if (activeDestination) {
+          navSource = { lat: uLat, lng: uLng, name: 'Your location', isCurrentLocation: true };
+          syncDirectionsInputsUI();
           calculateAndDrawRoute([uLat, uLng], [activeDestination.lat, activeDestination.lng], activeDestination.name, opToken);
         } else {
           userLocationMarker = L.marker([uLat, uLng], {
@@ -3193,7 +3468,7 @@
         for (let y = minTileY; y <= maxTileY; y++) {
           const sub = subdomains[(x + y) % subdomains.length];
           const img1 = new Image();
-          img1.src = `https://${sub}.google.com/vt/lyrs=s&x=${x}&y=${y}&z=${z}`;
+          img1.src = `https://${sub}.google.com/vt/lyrs=s&x=${x}&y=${y}&z={z}`;
         }
       }
     });
@@ -3228,7 +3503,14 @@
   let allPathSegments = [];
   let currentRouteLayer = null;
   let userLocationMarker = null;
+  let destinationRouteMarker = null;
   let activeDestination = null;
+
+  // TOP NAVIGATION ISLAND STATE
+  let isNavigationActive = false;
+  let navSource = null; // { lat, lng, name, isCurrentLocation }
+  let activeDirSearchField = null; // 'source' | 'dest'
+  let manualPickerTarget = 'source'; // 'source' | 'dest'
 
   let calculatedRoutes = {
     walk: null,
@@ -3241,7 +3523,7 @@
 
   // --- CUSTOM "PLACE" BUILDING LABELS ENGINE ---
   const BASE_PLACE_ZOOM = 19;
-  const MIN_PLACE_ZOOM = 16;
+  const MIN_PLACE_ZOOM = 16.5;
 
   function updatePlaceLabelsStyle(targetZoom) {
     const z = (typeof targetZoom === 'number') ? targetZoom : map.getZoom();
@@ -4027,7 +4309,7 @@
     if (shouldFitBounds && routeData.allLatLngs.length > 0) {
       const routeBounds = L.latLngBounds(routeData.allLatLngs);
       map.fitBounds(routeBounds, {
-        paddingTopLeft: [45, 95],
+        paddingTopLeft: [45, 130],
         paddingBottomRight: [45, 210]
       });
     }
@@ -4052,7 +4334,364 @@
       const pop = document.getElementById('golfCartPopover');
       if (pop) pop.classList.remove('show');
     }
+    if (!e.target.closest('#directionsTopBar')) {
+      hideDirSuggestions();
+    }
   });
+
+  // =================================================
+  // TOP DIRECTIONS ISLAND: SEARCH, SWAP, MAP PICKER
+  // =================================================
+  function syncDirectionsInputsUI() {
+    const srcInput = document.getElementById('dirSourceInput');
+    const destInput = document.getElementById('dirDestInput');
+    const srcWrap = document.getElementById('dirSourceWrap');
+    const destWrap = document.getElementById('dirDestWrap');
+
+    if (srcInput) {
+      const srcText = navSource ? stripHtml(navSource.name) : '';
+      srcInput.value = srcText;
+      srcInput.classList.toggle('is-my-loc', Boolean(navSource && navSource.isCurrentLocation));
+      if (srcWrap) srcWrap.classList.toggle('has-value', srcText.length > 0);
+    }
+
+    if (destInput) {
+      const destText = activeDestination ? stripHtml(activeDestination.name) : '';
+      destInput.value = destText;
+      destInput.classList.toggle('is-my-loc', Boolean(activeDestination && activeDestination.isCurrentLocation));
+      if (destWrap) destWrap.classList.toggle('has-value', destText.length > 0);
+    }
+  }
+
+  function enterDirectionsMode() {
+    isNavigationActive = true;
+    const dirBar = document.getElementById('directionsTopBar');
+    const controls = document.getElementById('controls');
+    const nearMeBar = document.getElementById('nearMeBar');
+
+    if (dirBar) dirBar.style.display = 'flex';
+    if (controls) controls.style.display = 'none';
+    if (nearMeBar) nearMeBar.style.display = 'none';
+    syncDirectionsInputsUI();
+  }
+
+  function exitDirectionsMode() {
+    isNavigationActive = false;
+    activeDirSearchField = null;
+    const dirBar = document.getElementById('directionsTopBar');
+    const controls = document.getElementById('controls');
+    const nearMeBar = document.getElementById('nearMeBar');
+
+    if (dirBar) dirBar.style.display = 'none';
+    hideDirSuggestions();
+
+    const activeTab = getActivePageName().toLowerCase();
+    if (controls && activeTab === 'home') {
+      controls.style.display = 'block';
+    }
+    if (nearMeBar && activeTab === 'near me') {
+      nearMeBar.style.display = 'flex';
+    }
+  }
+
+  function getCombinedSearchablePlaces() {
+    const combined = [];
+
+    allRooms.forEach(r => {
+      const lat = parseFloat(r.Latitude);
+      const lng = parseFloat(r.Longitude);
+      if (isNaN(lat) || isNaN(lng)) return;
+
+      const isPlace = isPlaceCategory(r);
+      const buildingName = r.Building ? r.Building.trim() : '';
+      const displayRoomNum = r.Room_Number || r['Room Number'] || '';
+      const roomName = r.Room_Name || '';
+      const roomId = r.Room_ID || '';
+
+      const primaryLabel = isPlace
+        ? (roomName || displayRoomNum || roomId || '')
+        : (displayRoomNum || roomName || roomId || '');
+
+      if (!primaryLabel) return;
+
+      const subtextLabel = isPlace
+        ? (stripHtml(r.Floor) || r.Category || 'Campus Place')
+        : (buildingName || stripHtml(r.Floor) || 'Room');
+
+      const searchBlob = normalizeText(`${displayRoomNum} ${roomName} ${roomId} ${buildingName}`);
+
+      combined.push({
+        sourceType: 'ROOM',
+        primaryLabel: stripHtml(primaryLabel),
+        subtextLabel: subtextLabel,
+        searchBlob: searchBlob,
+        lat: lat,
+        lng: lng
+      });
+    });
+
+    allNearMeItems.forEach(loc => {
+      const lat = parseFloat(loc.Latitude);
+      const lng = parseFloat(loc.Longitude);
+      if (isNaN(lat) || isNaN(lng)) return;
+
+      const name = loc.Room_Name || loc.Loc_ID || '';
+      if (!name) return;
+
+      const category = (loc.Category || 'Near Me').trim();
+      const floor = stripHtml(loc.Floor);
+      const subtextLabel = floor ? `${category} • ${floor}` : category;
+      const searchBlob = normalizeText(`${name} ${loc.Loc_ID || ''} ${category} ${loc.Details || ''}`);
+
+      combined.push({
+        sourceType: 'NEAR_ME',
+        primaryLabel: stripHtml(name),
+        subtextLabel: subtextLabel,
+        searchBlob: searchBlob,
+        lat: lat,
+        lng: lng
+      });
+    });
+
+    return combined;
+  }
+
+  function handleDirFieldFocus(field) {
+    activeDirSearchField = field;
+    const input = document.getElementById(field === 'source' ? 'dirSourceInput' : 'dirDestInput');
+    if (input) {
+      input.select();
+    }
+    renderDirSuggestions(field, '');
+  }
+
+  function handleDirFieldInput(field) {
+    activeDirSearchField = field;
+    const input = document.getElementById(field === 'source' ? 'dirSourceInput' : 'dirDestInput');
+    const wrap = document.getElementById(field === 'source' ? 'dirSourceWrap' : 'dirDestWrap');
+    const val = input ? input.value : '';
+
+    if (input) input.classList.remove('is-my-loc');
+    if (wrap) wrap.classList.toggle('has-value', val.trim().length > 0);
+
+    renderDirSuggestions(field, val.trim());
+  }
+
+  function clearDirField(field) {
+    const input = document.getElementById(field === 'source' ? 'dirSourceInput' : 'dirDestInput');
+    const wrap = document.getElementById(field === 'source' ? 'dirSourceWrap' : 'dirDestWrap');
+    if (input) {
+      input.value = '';
+      input.classList.remove('is-my-loc');
+      input.focus();
+    }
+    if (wrap) wrap.classList.remove('has-value');
+    activeDirSearchField = field;
+    renderDirSuggestions(field, '');
+  }
+
+  function hideDirSuggestions() {
+    const box = document.getElementById('dirSuggestionsBox');
+    if (box) box.style.display = 'none';
+  }
+
+  function renderDirSuggestions(field, rawQuery) {
+    const box = document.getElementById('dirSuggestionsBox');
+    if (!box) return;
+
+    const cleanQuery = normalizeText(rawQuery);
+    const allPlaces = getCombinedSearchablePlaces();
+
+    const matches = cleanQuery
+      ? allPlaces.filter(p => p.searchBlob.includes(cleanQuery))
+      : allPlaces;
+
+    box.innerHTML = '';
+
+    // 1. "Your location" option (always first)
+    const myLocItem = document.createElement('div');
+    myLocItem.className = 'suggestion-item dir-suggestion-special';
+    myLocItem.innerHTML = `
+      <span class="dir-suggestion-icon">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+          <circle cx="12" cy="12" r="7.5"></circle>
+        </svg>
+      </span>
+      <span>Your location</span>
+    `;
+    myLocItem.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      selectDirYourLocation(field);
+    });
+    box.appendChild(myLocItem);
+
+    // 2. "Choose on map" option (always second)
+    const pickMapItem = document.createElement('div');
+    pickMapItem.className = 'suggestion-item dir-suggestion-special map-pick';
+    pickMapItem.innerHTML = `
+      <span class="dir-suggestion-icon pin">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+        </svg>
+      </span>
+      <span>Choose on map</span>
+    `;
+    pickMapItem.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      hideDirSuggestions();
+      const input = document.getElementById(field === 'source' ? 'dirSourceInput' : 'dirDestInput');
+      if (input) input.blur();
+      openManualLocationPicker(field);
+    });
+    box.appendChild(pickMapItem);
+
+    // 3. Combined Rooms + Near Me locations
+    matches.forEach(place => {
+      const item = document.createElement('div');
+      item.className = 'suggestion-item';
+      item.innerHTML = `
+        <span><b>${place.primaryLabel}</b></span>
+        ${place.subtextLabel ? `<span class="room-subtext">${place.subtextLabel}</span>` : ''}
+      `;
+      item.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        selectDirPlace(field, {
+          lat: place.lat,
+          lng: place.lng,
+          name: place.primaryLabel,
+          isCurrentLocation: false
+        });
+      });
+      box.appendChild(item);
+    });
+
+    box.style.display = 'block';
+  }
+
+  function handleDirFieldKeyDown(event, field) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      const input = document.getElementById(field === 'source' ? 'dirSourceInput' : 'dirDestInput');
+      const rawQuery = input ? input.value.trim() : '';
+      const cleanQuery = normalizeText(rawQuery);
+
+      if (!cleanQuery || cleanQuery === 'yourlocation' || cleanQuery === 'mylocation') {
+        selectDirYourLocation(field);
+        return;
+      }
+
+      const allPlaces = getCombinedSearchablePlaces();
+      const exact = allPlaces.find(p => normalizeText(p.primaryLabel) === cleanQuery);
+      const partial = exact || allPlaces.find(p => p.searchBlob.includes(cleanQuery));
+
+      if (partial) {
+        selectDirPlace(field, {
+          lat: partial.lat,
+          lng: partial.lng,
+          name: partial.primaryLabel,
+          isCurrentLocation: false
+        });
+      } else {
+        alert('No matching location found.');
+      }
+    }
+  }
+
+  async function selectDirYourLocation(field) {
+    hideDirSuggestions();
+    const input = document.getElementById(field === 'source' ? 'dirSourceInput' : 'dirDestInput');
+    if (input) input.blur();
+
+    const opToken = startCancellableLoader(false, false);
+    const { coords, cancelled } = await resolveStartLocation({
+      showLoader: true,
+      alertOnOutside: true,
+      token: opToken
+    });
+    if (cancelled || opToken !== activeLoaderToken) return;
+
+    const myLocEndpoint = {
+      lat: coords[0],
+      lng: coords[1],
+      name: 'Your location',
+      isCurrentLocation: true
+    };
+
+    if (field === 'source') {
+      navSource = myLocEndpoint;
+    } else {
+      activeDestination = myLocEndpoint;
+      updateDestinationPinMarker(myLocEndpoint);
+    }
+
+    syncDirectionsInputsUI();
+
+    if (navSource && activeDestination) {
+      calculateAndDrawRoute([navSource.lat, navSource.lng], [activeDestination.lat, activeDestination.lng], activeDestination.name, opToken);
+    } else {
+      finishCancellableLoader(opToken);
+    }
+  }
+
+  function selectDirPlace(field, endpoint) {
+    hideDirSuggestions();
+    const input = document.getElementById(field === 'source' ? 'dirSourceInput' : 'dirDestInput');
+    if (input) input.blur();
+
+    if (field === 'source') {
+      navSource = endpoint;
+    } else {
+      activeDestination = endpoint;
+      updateDestinationPinMarker(endpoint);
+    }
+
+    syncDirectionsInputsUI();
+
+    if (navSource && activeDestination) {
+      calculateAndDrawRoute([navSource.lat, navSource.lng], [activeDestination.lat, activeDestination.lng], activeDestination.name);
+    }
+  }
+
+  function updateDestinationPinMarker(destEndpoint) {
+    if (destinationRouteMarker) {
+      map.removeLayer(destinationRouteMarker);
+      destinationRouteMarker = null;
+    }
+    if (!destEndpoint) return;
+
+    // If activeMarkers already has a marker at the exact destination coordinates, keep it; otherwise drop a clean red destination pin
+    const hasExistingAtDest = activeMarkers.some(m => {
+      if (!m.getLatLng) return false;
+      const ll = m.getLatLng();
+      return Math.abs(ll.lat - destEndpoint.lat) < 1e-6 && Math.abs(ll.lng - destEndpoint.lng) < 1e-6;
+    });
+
+    if (!hasExistingAtDest) {
+      destinationRouteMarker = L.marker([destEndpoint.lat, destEndpoint.lng], { interactive: false }).addTo(map);
+    }
+  }
+
+  function swapNavigationEndpoints() {
+    if (!navSource && !activeDestination) return;
+
+    const prevSource = navSource ? { ...navSource } : null;
+    const prevDest = activeDestination ? { ...activeDestination } : null;
+
+    navSource = prevDest;
+    activeDestination = prevSource;
+
+    updateDestinationPinMarker(activeDestination);
+    syncDirectionsInputsUI();
+    hideDirSuggestions();
+
+    logBehaviorEvent('DIRECTIONS_SWAPPED', `${navSource ? navSource.name : ''} -> ${activeDestination ? activeDestination.name : ''}`, '', getActivePageName());
+
+    if (navSource && activeDestination) {
+      calculateAndDrawRoute([navSource.lat, navSource.lng], [activeDestination.lat, activeDestination.lng], activeDestination.name);
+    }
+  }
 
   function closeRouteNavigation(resetDestination = true) {
     if (currentRouteLayer) {
@@ -4066,6 +4705,10 @@
     if (userLocationMarker) {
       map.removeLayer(userLocationMarker);
       userLocationMarker = null;
+    }
+    if (destinationRouteMarker) {
+      map.removeLayer(destinationRouteMarker);
+      destinationRouteMarker = null;
     }
 
     const navSheet = document.getElementById('routeNavSheet');
@@ -4082,6 +4725,8 @@
     currentTravelMode = 'walk';
     if (resetDestination) {
       activeDestination = null;
+      navSource = null;
+      exitDirectionsMode();
     }
   }
 
@@ -4298,7 +4943,7 @@
   function openNearMeItemFromUrl(loc, fromUrl = false) {
     const lat = parseFloat(loc.Latitude);
     const lng = parseFloat(loc.Longitude);
-    if (isNaN(lat) || isNaN(lng)) return;
+    if (isNaN(lat) && isNaN(lng)) return;
 
     const category = (loc.Category || activeNearMeCategory || '').trim();
     if (category) {
@@ -4634,44 +5279,48 @@
 
     if (targetRoom) {
       filtered = [targetRoom];
+    } else if (!cleanQuery) {
+      if (selectedBuilding === 'ALL') return;
+      filtered = allRooms.filter(r => !isPlaceCategory(r) && r.Building && r.Building.trim() === selectedBuilding);
     } else {
-      if (!cleanQuery) {
-        alert("Please enter a room number.");
-        resetUrlToHome();
-        return;
-      }
-      filtered = allRooms.filter(room => {
-        const isPlace = isPlaceCategory(room);
-        const cleanRoomNum = normalizeText(room.Room_Number || room['Room Number']);
-        const cleanRoomName = normalizeText(room.Room_Name);
-        const cleanRoomId = normalizeText(room.Room_ID);
-        const building = room.Building ? room.Building.trim() : '';
-        const matchBuilding = isPlace
-          ? (selectedBuilding === 'ALL')
-          : (selectedBuilding === 'ALL' || building === selectedBuilding);
-        const matchQuery = cleanRoomNum === cleanQuery || cleanRoomName.includes(cleanQuery) || cleanRoomId === cleanQuery;
-        return matchBuilding && matchQuery;
+      filtered = allRooms.filter(r => {
+        const isPlace = isPlaceCategory(r);
+        if (isPlace && selectedBuilding !== 'ALL') return false;
+        if (!isPlace && selectedBuilding !== 'ALL' && (!r.Building || r.Building.trim() !== selectedBuilding)) {
+          return false;
+        }
+        const rNum = normalizeText(r.Room_Number || r['Room Number']);
+        const rName = normalizeText(r.Room_Name);
+        const rId = normalizeText(r.Room_ID);
+        return rNum.includes(cleanQuery) || rName.includes(cleanQuery) || rId.includes(cleanQuery);
       });
     }
+
     if (filtered.length === 0) {
-      logBehaviorEvent('SEARCH_FAILED', rawQuery, `Building Filter: ${selectedBuilding}`, 'Home');
-      alert("No matching room found.");
-      resetUrlToHome();
+      if (cleanQuery || selectedBuilding !== 'ALL') {
+        alert("No matching rooms found.");
+      }
       return;
     }
-    const bounds = [];
+
+    let bounds = [];
+    let singleMarker = null;
+    let firstRoomId = null;
+
     filtered.forEach(room => {
       const created = buildLocationMarkerAndPopup(room);
       if (created) {
         bounds.push(created.latLng);
+        singleMarker = created.marker;
+        if (!firstRoomId) firstRoomId = created.roomId;
       }
     });
+
     if (bounds.length === 1) {
       const targetLatLng = bounds[0];
       const zoomLevel = 20;
-      if (activeMarkers[0]) {
-        activeMarkers[0].openPopup();
-      }
+      singleMarker.openPopup();
+      
       const targetPoint = map.project(targetLatLng, zoomLevel);
       const offsetPoint = L.point(targetPoint.x, targetPoint.y - 100);
       const offsetLatLng = map.unproject(offsetPoint, zoomLevel);
@@ -4680,98 +5329,131 @@
         duration: 1.2,
         easeLinearity: 0.25
       });
+
+      const paramVal = firstRoomId || rawQuery;
+      if (paramVal) {
+        const newUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(paramVal)}`;
+        if (!fromUrl) {
+          window.history.pushState({ path: newUrl }, '', newUrl);
+        }
+      }
     } else if (bounds.length > 1) {
-      map.fitBounds(bounds, { padding: [60, 60] });
-    }
-    const targetRoomId = filtered[0].Room_ID || filtered[0].Room_Number || filtered[0].Room_Name || rawQuery;
-    const newUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(targetRoomId)}`;
-    
-    if (!fromUrl) {
-      const destLabel = filtered[0].Room_Name || filtered[0].Room_Number || filtered[0].Room_ID || rawQuery;
-      const method = targetRoom ? 'Dropdown/Saved' : 'Enter Key';
-      logBehaviorEvent('SEARCH_MATCHED', destLabel, `Room_ID: ${targetRoomId} | Filter: ${selectedBuilding} | Method: ${method}`, 'Home');
-      window.history.pushState({ path: newUrl }, '', newUrl);
+      map.flyToBounds(bounds, { 
+        padding: [50, 50],
+        duration: 1.2
+      });
+      if (!fromUrl) {
+        resetUrlToHome();
+      }
     }
   }
 
-  function openManualSourcePicker() {
+  function openManualLocationPicker(targetField = 'source') {
+    manualPickerTarget = targetField;
+    const labelEl = document.getElementById('manualPickerLabel');
+    if (labelEl) {
+      labelEl.textContent = targetField === 'dest'
+        ? 'Move the map to set your destination'
+        : 'Move the map to set your start position';
+    }
     document.getElementById('centerCrosshair').style.display = 'flex';
     document.getElementById('manualPickerUI').style.display = 'flex';
   }
 
-  function confirmManualLocation() {
+  function cancelManualLocation() {
     document.getElementById('centerCrosshair').style.display = 'none';
     document.getElementById('manualPickerUI').style.display = 'none';
-    if (!activeDestination) return;
-    const centerLatLng = map.getCenter();
-    
-    calculateAndDrawRoute([centerLatLng.lat, centerLatLng.lng], [activeDestination.lat, activeDestination.lng], activeDestination.name);
   }
 
-  async function getDirections(destLat, destLng, destName = 'Unknown Destination', sourcePage = null) {
-    // Close the location popup while keeping the destination marker clickable
+  function confirmManualLocation() {
+    const center = map.getCenter();
+    const pickedLat = center.lat;
+    const pickedLng = center.lng;
+
+    document.getElementById('centerCrosshair').style.display = 'none';
+    document.getElementById('manualPickerUI').style.display = 'none';
+
+    const pickedEndpoint = {
+      lat: pickedLat,
+      lng: pickedLng,
+      name: 'Dropped Pin',
+      isCurrentLocation: false
+    };
+
+    if (manualPickerTarget === 'dest') {
+      activeDestination = pickedEndpoint;
+      updateDestinationPinMarker(pickedEndpoint);
+    } else {
+      navSource = pickedEndpoint;
+    }
+
+    syncDirectionsInputsUI();
+
+    if (navSource && activeDestination) {
+      calculateAndDrawRoute([navSource.lat, navSource.lng], [activeDestination.lat, activeDestination.lng], activeDestination.name);
+    }
+  }
+
+  async function getDirections(destLat, destLng, destName, sourceTab = null) {
     map.closePopup();
+    activeDestination = { lat: destLat, lng: destLng, name: stripHtml(destName || 'Destination'), isCurrentLocation: false };
+    updateDestinationPinMarker(activeDestination);
 
-    const numLat = Number(destLat);
-    const numLng = Number(destLng);
-    if (isNaN(numLat) || isNaN(numLng)) {
-      alert("Invalid coordinates for this location.");
-      return;
-    }
+    logBehaviorEvent('DIRECTIONS_CLICKED', destName, `${destLat.toFixed(6)}, ${destLng.toFixed(6)}`, sourceTab || getActivePageName());
 
-    logBehaviorEvent('DIRECTIONS_CLICKED', destName, `${numLat.toFixed(6)}, ${numLng.toFixed(6)}`, sourcePage || getActivePageName());
-
-    if (allPathSegments.length === 0) {
-      alert("Campus paths are still loading. Please try again in a few seconds.");
-      return;
-    }
+    // Enter Google Maps-style top island with Source defaulting to "Your location"
+    navSource = { lat: IIM_CENTRE[0], lng: IIM_CENTRE[1], name: 'Your location', isCurrentLocation: true };
+    enterDirectionsMode();
 
     const opToken = startCancellableLoader(false, false);
 
-    try {
-      const { coords, cancelled } = await resolveStartLocation({
-        showLoader: true,
-        alertOnOutside: true,
-        token: opToken
-      });
+    const { coords, usedFallback, cancelled } = await resolveStartLocation({
+      showLoader: true,
+      alertOnOutside: true,
+      token: opToken
+    });
 
-      if (cancelled || opToken !== activeLoaderToken) return;
+    if (cancelled || opToken !== activeLoaderToken) return;
 
-      calculateAndDrawRoute(coords, [numLat, numLng], destName, opToken);
-    } catch (err) {
-      console.error('Error getting directions:', err);
+    if (usedFallback) {
       finishCancellableLoader(opToken);
-      alert("Something went wrong while finding directions. Please try again.");
+      navSource = { lat: IIM_CENTRE[0], lng: IIM_CENTRE[1], name: 'Choose start location...', isCurrentLocation: false };
+      syncDirectionsInputsUI();
+      openManualLocationPicker('source');
+      return;
     }
+
+    navSource = { lat: coords[0], lng: coords[1], name: 'Your location', isCurrentLocation: true };
+    syncDirectionsInputsUI();
+    calculateAndDrawRoute(coords, [destLat, destLng], destName, opToken);
   }
 
-  function calculateAndDrawRoute(userP, destP, destName = null, token = null) {
-    const opToken = token !== null ? token : startCancellableLoader(true, true);
-    if (opToken !== activeLoaderToken) return;
+  function calculateAndDrawRoute(userP, destP, destName, token = null) {
+    const activeToken = token !== null ? token : startCancellableLoader(true, true);
+    setTimeout(() => {
+      if (activeToken !== activeLoaderToken) return;
 
-    try {
-      const resolvedName = destName || (activeDestination && activeDestination.name) || 'Destination';
-      activeDestination = { lat: destP[0], lng: destP[1], name: resolvedName };
+      if (userLocationMarker) map.removeLayer(userLocationMarker);
+      const isLiveOrigin = Boolean(navSource && navSource.isCurrentLocation);
+      userLocationMarker = L.marker(userP, {
+        icon: L.divIcon({
+          className: 'user-dot',
+          html: `<div style="background:${isLiveOrigin ? '#2563eb' : '#0f172a'}; width:16px; height:16px; border-radius:50%; border:3px solid white; box-shadow:0 0 10px rgba(0,0,0,0.35);"></div>`
+        })
+      }).addTo(map);
 
-      if (!isLoaderVisible) {
-        isLoaderVisible = true;
-        showScreenLoader();
+      if (Object.keys(walkGraph).length === 0 && Object.keys(mixedGraph).length === 0) {
+        finishCancellableLoader(activeToken);
+        alert("Pathway network not loaded.");
+        return;
       }
 
-      if (userLocationMarker) {
-        map.removeLayer(userLocationMarker);
-        userLocationMarker = null;
-      }
-
-      // Calculate BOTH walk route (walkway-only) and road route (road preferred + walkway connector)
       const walkRoute = computeSingleRoute(userP, destP, 'walk');
       const roadRoute = computeSingleRoute(userP, destP, 'road');
 
-      if (opToken !== activeLoaderToken) return;
-
       if (!walkRoute && !roadRoute) {
-        finishCancellableLoader(opToken);
-        alert("Could not calculate a path. Make sure your paths network is fully connected.");
+        finishCancellableLoader(activeToken);
+        alert("Could not find a connected route.");
         return;
       }
 
@@ -4780,33 +5462,18 @@
         road: roadRoute
       };
 
-      const sourceIcon = L.divIcon({
-        className: 'custom-source-marker',
-        html: `
-          <div style="position: relative; width: 32px; height: 32px;">
-            <div style="width: 14px; height: 14px; background: #3b82f6; border: 2.5px solid white; border-radius: 50%; box-shadow: 0 2px 6px rgba(0,0,0,0.3); position: absolute; top: 9px; left: 9px;"></div>
-            <button onclick="openManualSourcePicker()" style="position: absolute; background: white; border: 1.5px solid #cbd5e1; border-radius: 50%; width: 2.5em; height: 2.5em; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.2); color: #2563eb;" title="Change start location">
-              <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
-            </button>
-          </div>
-        `,
-        iconSize: [32, 32],
-        iconAnchor: [16, 16]
-      });
-      userLocationMarker = L.marker(userP, { icon: sourceIcon }).addTo(map);
+      const defaultMode = walkRoute ? 'walk' : 'road';
+      renderSelectedRouteMode(defaultMode, true);
 
-      const initialMode = walkRoute ? 'walk' : 'road';
-      renderSelectedRouteMode(initialMode, true);
-    } finally {
-      finishCancellableLoader(opToken);
-    }
+      finishCancellableLoader(activeToken);
+    }, 300);
   }
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js')
-        .then((reg) => console.log('Service Worker registered!'))
-        .catch((err) => console.log('Service Worker registration failed', err));
+      navigator.serviceWorker.register('./sw.js')
+        .then((reg) => console.log('Service Worker registered! Scope:', reg.scope))
+        .catch((err) => console.error('Service Worker registration failed:', err));
     });
   }
 </script>
