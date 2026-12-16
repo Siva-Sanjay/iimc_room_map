@@ -3513,14 +3513,14 @@ ASSEMBLE!!`
   const IIM_CENTRE = [22.444948, 88.302142]; 
 
   // --- CUSTOM "PLACE" BUILDING LABELS ENGINE ---
-  // Zoom >= 19: constant full size (scale = 1)
-  // Zoom 16 to 19: dynamically scales with map zoom (2^(zoom - 19)) so labels shrink proportionally & never collide
+  // Zoom >= 17: constant full size (scale = 1)
+  // Zoom 16 to 17: dynamically scales with map zoom (2^(zoom - 17 )) so labels shrink proportionally & never collide
   // Zoom < 16: hidden
   function updatePlaceLabelsStyle() {
     const zoom = map.getZoom();
     const bearing = typeof map.getBearing === 'function' ? map.getBearing() : 0;
     const isVisible = zoom >= 16;
-    const scale = zoom >= 19 ? 1 : Math.pow(2, zoom - 19);
+    const scale = zoom >= 17 ? 1 : Math.pow(2, zoom - 17);
 
     document.querySelectorAll('.place-label-text').forEach(el => {
       el.style.opacity = isVisible ? '1' : '0';
