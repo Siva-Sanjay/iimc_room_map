@@ -3067,7 +3067,7 @@
 
     // Always exit active navigation when switching tabs
     if (isNavigationActive) {
-      closeRouteNavigation(true);
+      closeRouteNavigation(true, tabName);
     }
 
     tabs.forEach(t => {
@@ -4714,8 +4714,8 @@ ASSEMBLE!!`
       navSource = null;
       exitDirectionsMode(targetTabOverride);
 
-      // Leave ONLY ONE pointer at the latest destination picked (and remove any stale source pointer)
-      if (lastDest) {
+      // Leave ONLY ONE pointer at the latest destination picked when staying on the same tab
+      if (lastDest && !targetTabOverride) {
         updateDestinationPinMarker(lastDest);
         const existingAtDest = activeMarkers.find(m => {
           if (!m.getLatLng) return false;
@@ -4740,7 +4740,10 @@ ASSEMBLE!!`
     }
 
     if (isNavigationActive) {
+      const pathAfterBack = window.location.pathname.replace('/', '').toLowerCase();
+      const targetTab = ['nearme', 'tour', 'saved', 'about'].includes(pathAfterBack) ? pathAfterBack : 'home';
       closeRouteNavigation(true);
+      switchTab(targetTab, false);
       return;
     }
 
