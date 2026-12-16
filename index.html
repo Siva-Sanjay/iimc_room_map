@@ -3493,14 +3493,19 @@ ASSEMBLE!!`
   const IIM_CENTRE = [22.444948, 88.302142]; 
 
   // --- CUSTOM "PLACE" BUILDING LABELS ENGINE ---
-  // Keep font size identical across ALL permissible zoom levels (no zoom-dependent scale)
+  // Zoom >= 17: constant optimal size (scale = 1)
+  // Zoom 16.5 to 17: shrinks proportionally to map scale (2^(zoom - 17))
+  // Zoom < 16.5: hidden
   function updatePlaceLabelsStyle() {
+    const zoom = map.getZoom();
     const bearing = typeof map.getBearing === 'function' ? map.getBearing() : 0;
+    const isVisible = zoom >= 16.5;
+    const scale = zoom >= 17 ? 1 : Math.pow(2, zoom - 17);
 
     document.querySelectorAll('.place-label-text').forEach(el => {
-      el.style.opacity = '1';
-      el.style.pointerEvents = 'auto';
-      el.style.transform = `translate(-50%, -50%) rotate(${bearing}deg)`;
+      el.style.opacity = isVisible ? '1' : '0';
+      el.style.pointerEvents = isVisible ? 'auto' : 'none';
+      el.style.transform = `translate(-50%, -50%) rotate(${bearing}deg) scale(${scale})`;
     });
   }
 
