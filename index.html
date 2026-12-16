@@ -3065,6 +3065,9 @@
     const tabs = ['home', 'nearme', 'tour', 'saved', 'about'];
     if (!tabs.includes(tabName)) tabName = 'home';
 
+    // Cancel any in-flight loader or async GPS resolution from the previous tab
+    cancelActiveLoaderOperation();
+
     // Always exit active navigation when switching tabs
     if (isNavigationActive) {
       closeRouteNavigation(true, tabName);
@@ -3889,6 +3892,7 @@ ASSEMBLE!!`
     });
 
     function applyUserPosition(uLat, uLng, isFallback = false) {
+      if (getActivePageName() !== 'Near Me') return;
       if (userLocationMarker) map.removeLayer(userLocationMarker);
       userLocationMarker = L.marker([uLat, uLng], {
         icon: L.divIcon({
@@ -3903,9 +3907,9 @@ ASSEMBLE!!`
       });
     }
 
-    const nearMeSnapToken = activeLoaderToken;
+    const nearMeSnapToken = startCancellableLoader(false, false);
     resolveStartLocation({ showLoader: false, alertOnOutside: false, token: nearMeSnapToken }).then(({ coords, usedFallback, cancelled }) => {
-      if (cancelled) return;
+      if (cancelled || nearMeSnapToken !== activeLoaderToken) return;
       applyUserPosition(coords[0], coords[1], usedFallback);
     });
   }
@@ -4730,19 +4734,17 @@ ASSEMBLE!!`
   }
 
   window.addEventListener('popstate', (event) => {
+    const path = window.location.pathname.replace('/', '').toLowerCase();
+    const targetTab = ['nearme', 'tour', 'saved', 'about'].includes(path) ? path : 'home';
+
     if (isLoaderVisible) {
       cancelActiveLoaderOperation();
-      const path = window.location.pathname.replace('/', '').toLowerCase();
-      if (path === 'nearme' && !isNearMeLoaded) {
-        switchTab('home', false);
-      }
+      switchTab(targetTab, false);
       return;
     }
 
     if (isNavigationActive) {
-      const pathAfterBack = window.location.pathname.replace('/', '').toLowerCase();
-      const targetTab = ['nearme', 'tour', 'saved', 'about'].includes(pathAfterBack) ? pathAfterBack : 'home';
-      closeRouteNavigation(true);
+      closeRouteNavigation(true, targetTab);
       switchTab(targetTab, false);
       return;
     }
