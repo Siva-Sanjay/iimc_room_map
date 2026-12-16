@@ -3519,8 +3519,8 @@ ASSEMBLE!!`
   function updatePlaceLabelsStyle() {
     const zoom = map.getZoom();
     const bearing = typeof map.getBearing === 'function' ? map.getBearing() : 0;
-    const isVisible = zoom >= 16;
-    const scale = zoom >= 17 ? 1 : Math.pow(2, zoom - 17);
+    const isVisible = zoom >= 17;
+    const scale = zoom >= 18 ? 1 : Math.pow(2, zoom - 18);
 
     document.querySelectorAll('.place-label-text').forEach(el => {
       el.style.opacity = isVisible ? '1' : '0';
