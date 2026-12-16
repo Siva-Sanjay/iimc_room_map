@@ -800,7 +800,7 @@
       transition: bottom 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
     body.nav-sheet-open #manualPickerUI {
-      bottom: 205px;
+      bottom: 140px;
     }
     #manualPickerUI p {
       margin: 0;
@@ -860,7 +860,7 @@
     /* ================================================= */
     #routeNavSheet {
       position: absolute;
-      bottom: 65px;
+      bottom: 0;
       left: 0;
       width: 100%;
       z-index: 3600;
@@ -4352,10 +4352,12 @@ ASSEMBLE!!`
     const dirBar = document.getElementById('directionsTopBar');
     const controls = document.getElementById('controls');
     const nearMeBar = document.getElementById('nearMeBar');
+    const bottomNav = document.getElementById('bottomNav');
 
     if (dirBar) dirBar.style.display = 'flex';
     if (controls) controls.style.display = 'none';
     if (nearMeBar) nearMeBar.style.display = 'none';
+    if (bottomNav) bottomNav.style.display = 'none';
     syncDirectionsInputsUI();
 
     if (!window.history.state || !window.history.state.inNavigation) {
@@ -4369,8 +4371,10 @@ ASSEMBLE!!`
     const dirBar = document.getElementById('directionsTopBar');
     const controls = document.getElementById('controls');
     const nearMeBar = document.getElementById('nearMeBar');
+    const bottomNav = document.getElementById('bottomNav');
 
     if (dirBar) dirBar.style.display = 'none';
+    if (bottomNav && !isTourActive) bottomNav.style.display = 'flex';
     hideDirSuggestions();
 
     const activeNavBtn = document.querySelector('#bottomNav .nav-tab.active');
