@@ -3081,17 +3081,41 @@
     const controls = document.getElementById('controls');
     const nearMeBar = document.getElementById('nearMeBar');
 
+    const wasOnHome = document.getElementById('tabHome')?.classList.contains('active');
+
     if (controls) { 
       controls.style.display = (tabName === 'home') ? 'block' : 'none';
-      if (tabName === 'home') document.getElementById('search').value = '';
+      if (tabName === 'home') {
+        document.getElementById('search').value = '';
+        hideSuggestions();
+        hideBuildingDropdown();
+      }
     }
     if (nearMeBar) {
       nearMeBar.style.display = (tabName === 'nearme') ? 'flex' : 'none';
     }
 
+    if (pushToHistory) {
+      const targetPath = (tabName === 'home') ? '/' : `/${tabName}`;
+      const currentFullUrl = window.location.pathname + window.location.search;
+      if (currentFullUrl !== targetPath) {
+        window.history.pushState({ tab: tabName }, '', targetPath);
+      } else if (window.history.state && (window.history.state.inLoader || window.history.state.inNavigation)) {
+        window.history.replaceState({ tab: tabName }, '', targetPath);
+      }
+    }
+
     const hasRoomQuery = new URLSearchParams(window.location.search).has('room');
     if (tabName !== 'nearme') {
-      clearMarkers();
+      clearMarkers(tabName);
+      if (userLocationMarker) {
+        map.removeLayer(userLocationMarker);
+        userLocationMarker = null;
+      }
+    }
+
+    if (tabName === 'home' && pushToHistory && !hasRoomQuery && wasOnHome) {
+      map.flyTo([22.44645, 88.30245], 19, { animate: true, duration: 1.2 });
     }
 
     const panelTour = document.getElementById('panelTour');
@@ -3108,13 +3132,6 @@
     }
     if (panelAbout) {
       panelAbout.classList.toggle('active', tabName === 'about');
-    }
-
-    if (pushToHistory) {
-      const targetPath = (tabName === 'home') ? '/' : `/${tabName}`;
-      if (window.location.pathname !== targetPath) {
-        window.history.pushState({ tab: tabName }, '', targetPath);
-      }
     }
 
     if (tabName === 'nearme') {
@@ -4354,7 +4371,11 @@ ASSEMBLE!!`
     if (dirBar) dirBar.style.display = 'none';
     hideDirSuggestions();
 
-    const activeTab = targetTabOverride || getActivePageName().toLowerCase();
+    const activeNavBtn = document.querySelector('#bottomNav .nav-tab.active');
+    const activeTab = (
+      targetTabOverride ||
+      (activeNavBtn ? activeNavBtn.id.replace('tab', '') : getActivePageName())
+    ).toLowerCase();
     if (controls) {
       controls.style.display = (activeTab === 'home') ? 'block' : 'none';
     }
@@ -4758,6 +4779,8 @@ ASSEMBLE!!`
       switchTab(path, false);
       return;
     }
+
+    const wasOnHome = document.getElementById('tabHome')?.classList.contains('active');
     switchTab('home', false);
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -4766,7 +4789,9 @@ ASSEMBLE!!`
       const searchInput = document.getElementById('search');
       if (searchInput) searchInput.value = '';
       hideSuggestions();
-      map.flyTo([22.44645, 88.30245], 19, { animate: true, duration: 1.2 });
+      if (wasOnHome) {
+        map.flyTo([22.44645, 88.30245], 19, { animate: true, duration: 1.2 });
+      }
     } else {
       const roomParam = urlParams.get('room');
       const searchInput = document.getElementById('search');
@@ -4853,14 +4878,14 @@ ASSEMBLE!!`
     handleBuildingChange();
   }
 
-  function clearMarkers() {
+  function clearMarkers(targetTabOverride = null) {
     activeMarkers.forEach(m => map.removeLayer(m));
     activeMarkers = [];
     if (destinationRouteMarker) {
       map.removeLayer(destinationRouteMarker);
       destinationRouteMarker = null;
     }
-    closeRouteNavigation(true);
+    closeRouteNavigation(true, targetTabOverride);
   }
 
   function normalizeText(text) {
