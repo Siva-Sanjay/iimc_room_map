@@ -712,7 +712,7 @@
       stroke: #ef4444;
     }
 
-    /* CUSTOM PLACE BUILDING LABELS (ROTATABLE, ZOOM-SCALABLE, CLICKABLE) */
+    /* CUSTOM PLACE BUILDING LABELS (ROTATABLE, CONSTANT FONT SIZE ACROSS ZOOMS, CLICKABLE) */
     .place-label-marker {
       background: transparent !important;
       border: none !important;
@@ -724,8 +724,8 @@
       top: 0;
       transform-origin: center center;
       color: #ffffff;
-      font-weight: 550;
-      font-size: 20px;
+      font-weight: 600;
+      font-size: 12px;
       line-height: 1.15;
       letter-spacing: 0.2px;
       text-align: center;
@@ -733,7 +733,7 @@
       user-select: none;
       -webkit-user-select: none;
       cursor: pointer;
-      padding: 6px 10px;
+      padding: 4px 8px;
       -webkit-text-stroke: 2.5px rgba(15, 23, 42, 0.92);
       paint-order: stroke fill;
       text-shadow:
@@ -1939,7 +1939,6 @@
 <div id="controls">
   <div class="header-branding">
     <h1><svg class="brand-j-logo" xmlns="http://www.w3.org/2000/svg" viewBox="14 25 90 100" role="img" aria-label="J Compass Logo" style="display: inline-block; background-color: transparent;">
-  <!-- Seamless 130° arc at exact R = 19 that completes the J's inner circle -->
   <path
     d="M 37.79 63.45 A 19 19 0 0 1 69 78"
     fill="none"
@@ -1948,22 +1947,15 @@
     stroke-linecap="butt"
     stroke-linejoin="miter"
   />
-
-  <!-- Full static J outline -->
   <path
     d="M 69 14 H 86 V 78 A 36 36 0 1 1 26.86 50.42 L 37.79 63.45 A 19 19 0 1 0 69 78 Z"
     fill="#fff"
     stroke-linecap="butt"
     stroke-linejoin="miter"
   />
-
-  <!-- Borderless compass needle centered at (50, 78), tilted 30deg and scaled 1.8x -->
   <g transform="translate(50 78) rotate(45) scale(4.2) translate(-50 -78)">
-    <!-- Top triangle (Red) -->
     <polygon points="50,62.5 53.4,78 46.6,78" fill="#ef4444" />
-    <!-- Bottom triangle (Blue) -->
     <polygon points="50,93.5 53.4,78 46.6,78" fill="#3b82f6" />
-    <!-- Center pivot pin -->
     <circle cx="50" cy="78" r="2" fill="#ffffff" />
   </g>
 </svg>oka Compass</h1>
@@ -1997,7 +1989,6 @@
 <div id="nearMeBar">
   <div class="header-branding">
     <h1><svg class="brand-j-logo" xmlns="http://www.w3.org/2000/svg" viewBox="14 25 90 100" role="img" aria-label="J Compass Logo" style="display: inline-block; background-color: transparent;">
-  <!-- Seamless 130° arc at exact R = 19 that completes the J's inner circle -->
   <path
     d="M 37.79 63.45 A 19 19 0 0 1 69 78"
     fill="none"
@@ -2006,22 +1997,15 @@
     stroke-linecap="butt"
     stroke-linejoin="miter"
   />
-
-  <!-- Full static J outline -->
   <path
     d="M 69 14 H 86 V 78 A 36 36 0 1 1 26.86 50.42 L 37.79 63.45 A 19 19 0 1 0 69 78 Z"
     fill="#fff"
     stroke-linecap="butt"
     stroke-linejoin="miter"
   />
-
-  <!-- Borderless compass needle centered at (50, 78), tilted 30deg and scaled 1.8x -->
   <g transform="translate(50 78) rotate(45) scale(4.2) translate(-50 -78)">
-    <!-- Top triangle (Red) -->
     <polygon points="50,62.5 53.4,78 46.6,78" fill="#ef4444" />
-    <!-- Bottom triangle (Blue) -->
     <polygon points="50,93.5 53.4,78 46.6,78" fill="#3b82f6" />
-    <!-- Center pivot pin -->
     <circle cx="50" cy="78" r="2" fill="#ffffff" />
   </g>
 </svg>oka Compass</h1>
@@ -2041,7 +2025,6 @@
 <div id="panelTour" class="tab-panel-overlay">
   <div class="tab-panel-top-banner">
     <div class="tab-panel-branding"><svg class="brand-j-logo" xmlns="http://www.w3.org/2000/svg" viewBox="14 25 90 100" role="img" aria-label="J Compass Logo" style="display: inline-block; background-color: transparent;">
-  <!-- Seamless 130° arc at exact R = 19 that completes the J's inner circle -->
   <path
     d="M 37.79 63.45 A 19 19 0 0 1 69 78"
     fill="none"
@@ -2050,22 +2033,15 @@
     stroke-linecap="butt"
     stroke-linejoin="miter"
   />
-
-  <!-- Full static J outline -->
   <path
     d="M 69 14 H 86 V 78 A 36 36 0 1 1 26.86 50.42 L 37.79 63.45 A 19 19 0 1 0 69 78 Z"
     fill="#fff"
     stroke-linecap="butt"
     stroke-linejoin="miter"
   />
-
-  <!-- Borderless compass needle centered at (50, 78), tilted 30deg and scaled 1.8x -->
   <g transform="translate(50 78) rotate(45) scale(4.2) translate(-50 -78)">
-    <!-- Top triangle (Red) -->
     <polygon points="50,62.5 53.4,78 46.6,78" fill="#ef4444" />
-    <!-- Bottom triangle (Blue) -->
     <polygon points="50,93.5 53.4,78 46.6,78" fill="#3b82f6" />
-    <!-- Center pivot pin -->
     <circle cx="50" cy="78" r="2" fill="#ffffff" />
   </g>
 </svg>oka Compass</div>
@@ -2095,7 +2071,6 @@
 <div id="panelSaved" class="tab-panel-overlay">
   <div class="tab-panel-top-banner">
     <div class="tab-panel-branding"><svg class="brand-j-logo" xmlns="http://www.w3.org/2000/svg" viewBox="14 25 90 100" role="img" aria-label="J Compass Logo" style="display: inline-block; background-color: transparent;">
-  <!-- Seamless 130° arc at exact R = 19 that completes the J's inner circle -->
   <path
     d="M 37.79 63.45 A 19 19 0 0 1 69 78"
     fill="none"
@@ -2104,22 +2079,15 @@
     stroke-linecap="butt"
     stroke-linejoin="miter"
   />
-
-  <!-- Full static J outline -->
   <path
     d="M 69 14 H 86 V 78 A 36 36 0 1 1 26.86 50.42 L 37.79 63.45 A 19 19 0 1 0 69 78 Z"
     fill="#fff"
     stroke-linecap="butt"
     stroke-linejoin="miter"
   />
-
-  <!-- Borderless compass needle centered at (50, 78), tilted 30deg and scaled 1.8x -->
   <g transform="translate(50 78) rotate(45) scale(4.2) translate(-50 -78)">
-    <!-- Top triangle (Red) -->
     <polygon points="50,62.5 53.4,78 46.6,78" fill="#ef4444" />
-    <!-- Bottom triangle (Blue) -->
     <polygon points="50,93.5 53.4,78 46.6,78" fill="#3b82f6" />
-    <!-- Center pivot pin -->
     <circle cx="50" cy="78" r="2" fill="#ffffff" />
   </g>
 </svg>oka Compass</div>
@@ -2133,7 +2101,6 @@
 <div id="panelAbout" class="tab-panel-overlay">
   <div class="tab-panel-top-banner">
     <div class="tab-panel-branding"><svg class="brand-j-logo" xmlns="http://www.w3.org/2000/svg" viewBox="14 25 90 100" role="img" aria-label="J Compass Logo" style="display: inline-block; background-color: transparent;">
-  <!-- Seamless 130° arc at exact R = 19 that completes the J's inner circle -->
   <path
     d="M 37.79 63.45 A 19 19 0 0 1 69 78"
     fill="none"
@@ -2142,40 +2109,28 @@
     stroke-linecap="butt"
     stroke-linejoin="miter"
   />
-
-  <!-- Full static J outline -->
   <path
     d="M 69 14 H 86 V 78 A 36 36 0 1 1 26.86 50.42 L 37.79 63.45 A 19 19 0 1 0 69 78 Z"
     fill="#fff"
     stroke-linecap="butt"
     stroke-linejoin="miter"
   />
-
-  <!-- Borderless compass needle centered at (50, 78), tilted 30deg and scaled 1.8x -->
   <g transform="translate(50 78) rotate(45) scale(4.2) translate(-50 -78)">
-    <!-- Top triangle (Red) -->
     <polygon points="50,62.5 53.4,78 46.6,78" fill="#ef4444" />
-    <!-- Bottom triangle (Blue) -->
     <polygon points="50,93.5 53.4,78 46.6,78" fill="#3b82f6" />
-    <!-- Center pivot pin -->
     <circle cx="50" cy="78" r="2" fill="#ffffff" />
   </g>
 </svg>oka Compass</div>
   </div>
   
   <div class="about-mag-hero-wrapper">
-    <!-- BACKGROUND IMAGE -->
     <img 
       src="images/campus.jpg" 
       alt="IIM Calcutta Campus aerial view" 
       class="about-mag-hero-bg"
       onerror="this.onerror=null; this.src='campus.jpg';" 
     />
-    
-    <!-- GRADIENT OVERLAYS FOR READABILITY -->
     <div class="about-mag-hero-gradient"></div>
-
-    <!-- OVERLAID TEXT CONTENT -->
     <div class="about-mag-header-content">
       <div class="about-mag-tag">ABOUT</div>
       <h1 class="about-mag-title">Joka <span>Compass</span></h1>
@@ -2186,7 +2141,6 @@
     </div>
   </div>
 
-  <!-- REST OF THE CONTENT -->
   <div class="about-mag-section">
     <h2 class="about-mag-sec-title">Everything you need, all in one place.</h2>
 
@@ -2224,7 +2178,6 @@
       </div>
     </div>
 
-    <!-- Developer Footer Card -->
     <div class="about-mag-dev-card">
       <div class="about-mag-avatar">
         <img
@@ -2515,14 +2468,16 @@
   function escapeJsAttr(str) {
     if (str === null || str === undefined) return '';
     return String(str)
-      .replace(/\\/g, '\\u005c')
-      .replace(/&/g, '\\u0026')
-      .replace(/</g, '\\u003c')
-      .replace(/>/g, '\\u003e')
-      .replace(/"/g, '\\u0022')
-      .replace(/'/g, '\\u0027')
-      .replace(/\r/g, '\\r')
-      .replace(/\n/g, '\\n');
+      .replace(/\/g, '\u005c')
+      .replace(/&/g, '\u0026')
+      .replace(/</g, '\u003c')
+      .replace(/>/g, '\u003e')
+      .replace(/"/g, '\u0022')
+      .replace(/'/g, '\u0027')
+      .replace(/
+/g, '\r')
+      .replace(/
+/g, '\n');
   }
 
   function isPlaceCategory(row) {
@@ -3188,13 +3143,18 @@
   });
 
   const loadingQuotes = [
-    `Sip your mocha,\nWalk through Joka ☕`,
+    `Sip your mocha,
+Walk through Joka ☕`,
     `Hope you find Monty on your way 🐉`,
-    `We leave no one behind,\nso let the path be aligned 🧭`,
+    `We leave no one behind,
+so let the path be aligned 🧭`,
     `All talk leads to Globe 🌏`,
-    `OAB without NAB,\nis just AB 🫨`,
-    `Walking is tiring?,\nimagine LVH folks 🤣`,
-    `Mohan Da Fan Club\nASSEMBLE!!`
+    `OAB without NAB,
+is just AB 🫨`,
+    `Walking is tiring?,
+imagine LVH folks 🤣`,
+    `Mohan Da Fan Club
+ASSEMBLE!!`
   ];
 
   let deferredPrompt;
@@ -3535,33 +3495,18 @@
   const IIM_CENTRE = [22.444948, 88.302142]; 
 
   // --- CUSTOM "PLACE" BUILDING LABELS ENGINE ---
-  const BASE_PLACE_ZOOM = 19;
-  const MIN_PLACE_ZOOM = 16.5;
-
-  function updatePlaceLabelsStyle(targetZoom) {
-    const z = (typeof targetZoom === 'number') ? targetZoom : map.getZoom();
+  // Keep font size identical across ALL permissible zoom levels (no zoom-dependent scale)
+  function updatePlaceLabelsStyle() {
     const bearing = typeof map.getBearing === 'function' ? map.getBearing() : 0;
-    const isVisible = z >= MIN_PLACE_ZOOM;
-    const scale = Math.pow(2, z - BASE_PLACE_ZOOM);
 
     document.querySelectorAll('.place-label-text').forEach(el => {
-      if (!isVisible) {
-        el.style.opacity = '0';
-        el.style.pointerEvents = 'none';
-      } else {
-        el.style.opacity = '1';
-        el.style.pointerEvents = 'auto';
-        el.style.transform = `translate(-50%, -50%) rotate(${bearing}deg) scale(${scale})`;
-      }
+      el.style.opacity = '1';
+      el.style.pointerEvents = 'auto';
+      el.style.transform = `translate(-50%, -50%) rotate(${bearing}deg)`;
     });
   }
 
-  map.on('zoom zoomend rotate viewreset', () => updatePlaceLabelsStyle());
-  map.on('zoomanim', (e) => {
-    if (e && typeof e.zoom === 'number') {
-      updatePlaceLabelsStyle(e.zoom);
-    }
-  });
+  map.on('zoom zoomend rotate viewreset zoomanim', () => updatePlaceLabelsStyle());
 
   function renderPlaceLabels() {
     placeLabelMarkers.forEach(m => map.removeLayer(m));
@@ -3602,7 +3547,7 @@
     updatePlaceLabelsStyle();
   }
 
- let isTourLoaded = false;
+  let isTourLoaded = false;
   let splashDismissed = false;
 
   function dismissStartupSplash() {
@@ -4392,7 +4337,7 @@
     }
   }
 
-  function exitDirectionsMode() {
+  function exitDirectionsMode(targetTabOverride = null) {
     isNavigationActive = false;
     activeDirSearchField = null;
     const dirBar = document.getElementById('directionsTopBar');
@@ -4402,12 +4347,12 @@
     if (dirBar) dirBar.style.display = 'none';
     hideDirSuggestions();
 
-    const activeTab = getActivePageName().toLowerCase();
-    if (controls && activeTab === 'home') {
-      controls.style.display = 'block';
+    const activeTab = targetTabOverride || getActivePageName().toLowerCase();
+    if (controls) {
+      controls.style.display = (activeTab === 'home') ? 'block' : 'none';
     }
-    if (nearMeBar && activeTab === 'near me') {
-      nearMeBar.style.display = 'flex';
+    if (nearMeBar) {
+      nearMeBar.style.display = (activeTab === 'near me' || activeTab === 'nearme') ? 'flex' : 'none';
     }
 
     if (window.history.state && window.history.state.inNavigation) {
@@ -4677,14 +4622,31 @@
     }
   }
 
-  function updateDestinationPinMarker(destEndpoint) {
+  function clearAllNonDestinationMarkers(keepEndpoint) {
     if (destinationRouteMarker) {
       map.removeLayer(destinationRouteMarker);
       destinationRouteMarker = null;
     }
+    activeMarkers = activeMarkers.filter(m => {
+      if (!m.getLatLng || !keepEndpoint) {
+        map.removeLayer(m);
+        return false;
+      }
+      const ll = m.getLatLng();
+      const isMatch = Math.abs(ll.lat - keepEndpoint.lat) < 1e-6 && Math.abs(ll.lng - keepEndpoint.lng) < 1e-6;
+      if (!isMatch) {
+        map.removeLayer(m);
+        return false;
+      }
+      return true;
+    });
+  }
+
+  function updateDestinationPinMarker(destEndpoint) {
+    clearAllNonDestinationMarkers(destEndpoint);
     if (!destEndpoint) return;
 
-    // If activeMarkers already has a marker at the exact destination coordinates, keep it; otherwise drop a destination pin
+    // Only drop a blue destination pointer if there isn't already a marker at the destination
     const hasExistingAtDest = activeMarkers.some(m => {
       if (!m.getLatLng) return false;
       const ll = m.getLatLng();
@@ -4705,6 +4667,7 @@
     navSource = prevDest;
     activeDestination = prevSource;
 
+    // Remove the old destination pointer and place a single pointer ONLY on the new destination
     updateDestinationPinMarker(activeDestination);
     syncDirectionsInputsUI();
     hideDirSuggestions();
@@ -4716,7 +4679,7 @@
     }
   }
 
-  function closeRouteNavigation(resetDestination = true) {
+  function closeRouteNavigation(resetDestination = true, targetTabOverride = null) {
     if (currentRouteLayer) {
       if (Array.isArray(currentRouteLayer)) {
         currentRouteLayer.forEach(l => map.removeLayer(l));
@@ -4746,9 +4709,9 @@
       const lastDest = activeDestination ? { ...activeDestination } : null;
       activeDestination = null;
       navSource = null;
-      exitDirectionsMode();
+      exitDirectionsMode(targetTabOverride);
 
-      // Leave the pointer at the latest destination picked
+      // Leave ONLY ONE pointer at the latest destination picked (and remove any stale source pointer)
       if (lastDest) {
         updateDestinationPinMarker(lastDest);
         const existingAtDest = activeMarkers.find(m => {
@@ -4963,7 +4926,6 @@
       return { source: 'NEAR_ME', item: matchedNearMe };
     }
 
-    // Partial match fallback across both sheets
     const partialRoom = allRooms.find(r =>
       normalizeText(r.Room_Name).includes(cleanParam) ||
       normalizeText(r.Room_Number || r['Room Number']).includes(cleanParam)
@@ -5070,7 +5032,6 @@
     const roomParam = urlParams.get('room');
     if (!roomParam) return;
 
-    // Wait until ALL initial sheets are loaded before resolving the shared link
     if (!forceRun && (!isRoomsLoaded || !isNearMeLoaded || !isPathsLoaded || !isTourLoaded)) {
       return;
     }
@@ -5354,38 +5315,40 @@
       if (matched.length > 0) {
         if (matched.length === 1) {
           openLocationMarkerAndPopup(matched[0], fromUrl);
-          return;
-        }
-
-        clearMarkers();
-        const foundCoords = [];
-        matched.forEach(room => {
-          const built = buildLocationMarkerAndPopup(room);
-          if (built) {
-            built.marker.addTo(map);
-            activeMarkers.push(built.marker);
-            foundCoords.push([built.lat, built.lng]);
-          }
-        });
-
-        if (foundCoords.length > 0) {
+        } else {
+          clearMarkers();
+          const matchedPoints = [];
+          matched.forEach(room => {
+            const built = buildLocationMarkerAndPopup(room);
+            if (built) {
+              built.marker.addTo(map);
+              activeMarkers.push(built.marker);
+              matchedPoints.push([built.lat, built.lng]);
+            }
+          });
           if (!fromUrl) {
-            logBehaviorEvent('SEARCH_LOCATION', rawQuery, `${foundCoords.length} results`, 'Home');
-            const newUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(rawQuery)}`;
+            logBehaviorEvent('SEARCH_LOCATION', rawQuery, `${matched.length} Matches`, 'Home');
+            const firstId = matched[0].Room_ID || matched[0].Room_Number || matched[0].Room_Name || rawQuery;
+            const newUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(firstId)}`;
             window.history.pushState({ path: newUrl }, '', newUrl);
           }
-          const bounds = L.latLngBounds(foundCoords);
-          map.flyToBounds(bounds, { padding: [50, 50], maxZoom: 19, duration: 1.0 });
-          return;
+          if (matchedPoints.length > 0) {
+            map.flyToBounds(L.latLngBounds(matchedPoints), { padding: [50, 50], maxZoom: 19, duration: 1.0 });
+          }
         }
+        return;
       }
     }
 
+    // Fallback CSV stream search if not yet loaded
     clearMarkers();
-    const foundCoords = [];
-    let singleFoundRoomId = null;
     const freshCsvUrl = sheetCsvUrl + '&t=' + new Date().getTime();
-    
+    let foundCount = 0;
+    const matchedPoints = [];
+    let firstMatchedId = null;
+    let firstMatchedTitle = null;
+    let firstMatchedBuilding = null;
+
     Papa.parse(freshCsvUrl, {
       download: true,
       header: true,
@@ -5393,7 +5356,7 @@
       step: function(row) {
         const room = row.data;
         const isPlace = isPlaceCategory(room);
-        if (selectedBuilding !== 'ALL' && (isPlace || room.Building !== selectedBuilding)) return;
+        if (selectedBuilding !== "ALL" && (isPlace || room.Building !== selectedBuilding)) return;
 
         const roomNum = normalizeText(room.Room_Number || room['Room Number']);
         const roomName = normalizeText(room.Room_Name);
@@ -5406,56 +5369,90 @@
         if (isMatch) {
           const built = buildLocationMarkerAndPopup(room);
           if (built) {
+            foundCount++;
+            if (!firstMatchedId) {
+              firstMatchedId = built.roomId;
+              firstMatchedTitle = built.titleText;
+              firstMatchedBuilding = room.Building || room.Category || 'Campus';
+            }
             built.marker.addTo(map);
             activeMarkers.push(built.marker);
-            foundCoords.push([built.lat, built.lng]);
-            singleFoundRoomId = built.roomId;
+            matchedPoints.push([built.lat, built.lng]);
+            if (foundCount === 1) {
+              const zoomLevel = 20;
+              built.marker.openPopup();
+              const targetPoint = map.project([built.lat, built.lng], zoomLevel);
+              const offsetPoint = L.point(targetPoint.x, targetPoint.y - 100);
+              const offsetLatLng = map.unproject(offsetPoint, zoomLevel);
+              map.flyTo(offsetLatLng, zoomLevel, {
+                animate: true,
+                duration: 1.0,
+                easeLinearity: 0.25
+              });
+            }
           }
         }
       },
       complete: function() {
-        if (foundCoords.length > 0) {
-          if (!fromUrl) {
-            logBehaviorEvent('SEARCH_LOCATION', rawQuery, `${foundCoords.length} result(s)`, 'Home');
-          }
-
-          if (foundCoords.length === 1) {
-            const zoomLevel = 20; 
-            const marker = activeMarkers[0];
-            marker.openPopup();
-            
-            const targetPoint = map.project(foundCoords[0], zoomLevel);
-            const offsetPoint = L.point(targetPoint.x, targetPoint.y - 100);
-            const offsetLatLng = map.unproject(offsetPoint, zoomLevel);
-            map.flyTo(offsetLatLng, zoomLevel, {
-              animate: true,
-              duration: 1.0,
-              easeLinearity: 0.25
-            });
+        if (foundCount === 0) {
+          if (fromUrl) {
+            resetUrlToHome();
           } else {
-            const bounds = L.latLngBounds(foundCoords);
-            map.flyToBounds(bounds, { 
-              padding: [50, 50], 
-              maxZoom: 19,
-              duration: 1.0
-            });
-          }
-          if (!fromUrl) {
-            const urlRoomVal = (foundCoords.length === 1 && singleFoundRoomId) ? singleFoundRoomId : rawQuery;
-            const newUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(urlRoomVal)}`;
-            window.history.pushState({ path: newUrl }, '', newUrl);
+            alert(`No room matching "${rawQuery}" found.`);
           }
         } else {
-          alert(`No matching room or place found for "${rawQuery}".`);
+          if (!fromUrl) {
+            logBehaviorEvent('SEARCH_LOCATION', firstMatchedTitle || rawQuery, firstMatchedBuilding || 'Campus', 'Home');
+            if (firstMatchedId) {
+              const newUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(firstMatchedId)}`;
+              window.history.pushState({ path: newUrl }, '', newUrl);
+            }
+          }
+          if (foundCount > 1) {
+            const bounds = L.latLngBounds(matchedPoints);
+            map.flyToBounds(bounds, { padding: [50, 50], maxZoom: 19, duration: 1.0 });
+          }
         }
       }
     });
   }
 
-  /* NAVIGATION AND ROUTING FUNCTIONS */
+  // --- ROUTING ENGINE ---
+  async function getDirections(destLat, destLng, destName = 'Destination', sourcePageOverride = null) {
+    trackEvent('get_directions_clicked');
+    map.closePopup();
+
+    const cleanDest = stripHtml(destName) || 'Destination';
+    const sourceTab = sourcePageOverride || getActivePageName();
+    logBehaviorEvent('GET_DIRECTIONS', cleanDest, '', sourceTab);
+
+    activeDestination = { lat: destLat, lng: destLng, name: cleanDest, isCurrentLocation: false };
+    navSource = { lat: IIM_CENTRE[0], lng: IIM_CENTRE[1], name: 'Your location', isCurrentLocation: true };
+    enterDirectionsMode();
+    updateDestinationPinMarker(activeDestination);
+
+    const opToken = startCancellableLoader(false, false);
+
+    const { coords, usedFallback, cancelled } = await resolveStartLocation({
+      showLoader: true,
+      alertOnOutside: true,
+      token: opToken
+    });
+
+    if (cancelled || opToken !== activeLoaderToken) return;
+
+    if (usedFallback) {
+      finishCancellableLoader(opToken);
+      openManualLocationPicker('source');
+    } else {
+      navSource = { lat: coords[0], lng: coords[1], name: 'Your location', isCurrentLocation: true };
+      syncDirectionsInputsUI();
+      calculateAndDrawRoute(coords, [destLat, destLng], cleanDest, opToken);
+    }
+  }
+
   function openManualLocationPicker(targetField = 'source') {
     manualPickerTarget = targetField;
-    map.closePopup();
     const labelEl = document.getElementById('manualPickerLabel');
     if (labelEl) {
       labelEl.textContent = (targetField === 'dest')
@@ -5466,31 +5463,29 @@
     document.getElementById('manualPickerUI').style.display = 'flex';
   }
 
-  function cancelManualLocation() {
+  function confirmManualLocation() {
     document.getElementById('centerCrosshair').style.display = 'none';
     document.getElementById('manualPickerUI').style.display = 'none';
-  }
 
-  function confirmManualLocation() {
     const center = map.getCenter();
     const pickedLat = center.lat;
     const pickedLng = center.lng;
 
-    document.getElementById('centerCrosshair').style.display = 'none';
-    document.getElementById('manualPickerUI').style.display = 'none';
-
-    const pickedEndpoint = {
-      lat: pickedLat,
-      lng: pickedLng,
-      name: 'Dropped pin',
-      isCurrentLocation: false
-    };
-
     if (manualPickerTarget === 'dest') {
-      activeDestination = pickedEndpoint;
-      updateDestinationPinMarker(pickedEndpoint);
+      activeDestination = {
+        lat: pickedLat,
+        lng: pickedLng,
+        name: 'Pinned Destination',
+        isCurrentLocation: false
+      };
+      updateDestinationPinMarker(activeDestination);
     } else {
-      navSource = pickedEndpoint;
+      navSource = {
+        lat: pickedLat,
+        lng: pickedLng,
+        name: 'Pinned Start',
+        isCurrentLocation: false
+      };
     }
 
     syncDirectionsInputsUI();
@@ -5500,30 +5495,35 @@
     }
   }
 
-  function getDirections(destLat, destLng, destName = 'Destination', explicitSourcePage = null) {
-    trackEvent('directions_clicked');
-    logBehaviorEvent('DIRECTIONS_CLICKED', destName, '', explicitSourcePage || getActivePageName());
-    activeDestination = { lat: destLat, lng: destLng, name: destName, isCurrentLocation: false };
-    updateDestinationPinMarker(activeDestination);
-    map.closePopup();
-
-    const opToken = startCancellableLoader(false, false);
-
-    resolveStartLocation({ showLoader: true, alertOnOutside: true, token: opToken }).then(({ coords, usedFallback, cancelled }) => {
-      if (cancelled || opToken !== activeLoaderToken) return;
-      navSource = {
-        lat: coords[0],
-        lng: coords[1],
-        name: usedFallback ? 'Main Gate' : 'Your location',
-        isCurrentLocation: !usedFallback
-      };
-      enterDirectionsMode();
-      calculateAndDrawRoute(coords, [destLat, destLng], destName, opToken);
-    });
+  function cancelManualLocation() {
+    document.getElementById('centerCrosshair').style.display = 'none';
+    document.getElementById('manualPickerUI').style.display = 'none';
+    if (!calculatedRoutes.walk && !calculatedRoutes.road) {
+      closeRouteNavigation(true);
+    }
   }
 
   function calculateAndDrawRoute(userP, destP, destName = 'Destination', opToken = null) {
     if (opToken !== null && opToken !== activeLoaderToken) return;
+    if (opToken !== null) finishCancellableLoader(opToken);
+
+    if (Object.keys(walkGraph).length === 0 && Object.keys(mixedGraph).length === 0) {
+      alert("Campus pathways are still loading. Please try again in a second.");
+      return;
+    }
+
+    const walkRoute = computeSingleRoute(userP, destP, 'walk');
+    const roadRoute = computeSingleRoute(userP, destP, 'road');
+
+    if (!walkRoute && !roadRoute) {
+      alert("No connected path found.");
+      return;
+    }
+
+    calculatedRoutes = {
+      walk: walkRoute,
+      road: roadRoute
+    };
 
     if (userLocationMarker) map.removeLayer(userLocationMarker);
     userLocationMarker = L.marker(userP, {
@@ -5533,47 +5533,30 @@
       })
     }).addTo(map);
 
-    if (Object.keys(walkGraph).length === 0 && Object.keys(mixedGraph).length === 0) {
-      if (opToken !== null) finishCancellableLoader(opToken);
-      else hideScreenLoader();
-      alert("Pathways are still loading from Google Sheets. Please try again in 2 seconds!");
-      return;
+    // Ensure destination marker is placed if not already on map
+    if (activeDestination) {
+      updateDestinationPinMarker(activeDestination);
     }
 
-    const walkRoute = computeSingleRoute(userP, destP, 'walk');
-    const roadRoute = computeSingleRoute(userP, destP, 'road');
-
-    if (!walkRoute && !roadRoute) {
-      if (opToken !== null) finishCancellableLoader(opToken);
-      else hideScreenLoader();
-      alert("No path found connecting these locations. Try picking a start point closer to a pathway.");
-      return;
-    }
-
-    calculatedRoutes = {
-      walk: walkRoute,
-      road: roadRoute
-    };
-
-    const initialMode = walkRoute ? 'walk' : 'road';
-    enterDirectionsMode();
-    renderSelectedRouteMode(initialMode, true);
-
-    if (opToken !== null) {
-      finishCancellableLoader(opToken);
+    if (!isNavigationActive) {
+      enterDirectionsMode();
     } else {
-      hideScreenLoader();
+      syncDirectionsInputsUI();
     }
+
+    // Default to Walk mode whenever a new route starts
+    const defaultMode = walkRoute ? 'walk' : 'road';
+    renderSelectedRouteMode(defaultMode, true);
   }
 </script>
-
-<!-- SERVICE WORKER REGISTRATION FOR PWA -->
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js')
-        .then(registration => console.log('ServiceWorker registered:', registration.scope))
-        .catch(error => console.error('ServiceWorker registration failed:', error));
+      navigator.serviceWorker.register('sw.js').then(reg => {
+        console.log('Service Worker registered:', reg.scope);
+      }).catch(err => {
+        console.log('Service Worker registration failed:', err);
+      });
     });
   }
 </script>
