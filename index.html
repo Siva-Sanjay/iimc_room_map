@@ -2661,10 +2661,12 @@
   }
 
   // CSV URL DATA SOURCES
-  const roomsCsvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTMqGQWWtVef47JkjW_yzDHMGSDHibCGHl1alPbr3G_1pzqoY5ojKvxB2Zov8cj2-34BW7I8gGYX4zK/pub?gid=956140635&single=true&output=csv';
-  const pathsCsvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTMqGQWWtVef47JkjW_yzDHMGSDHibCGHl1alPbr3G_1pzqoY5ojKvxB2Zov8cj2-34BW7I8gGYX4zK/pub?gid=1640199293&single=true&output=csv';
-  const nearMeCsvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTMqGQWWtVef47JkjW_yzDHMGSDHibCGHl1alPbr3G_1pzqoY5ojKvxB2Zov8cj2-34BW7I8gGYX4zK/pub?gid=1988597004&single=true&output=csv';
-  const tourCsvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTMqGQWWtVef47JkjW_yzDHMGSDHibCGHl1alPbr3G_1pzqoY5ojKvxB2Zov8cj2-34BW7I8gGYX4zK/pub?gid=297077838&single=true&output=csv';
+  const roomsCsvUrl = '/api/data?type=rooms';
+  const pathsCsvUrl  = '/api/data?type=paths';
+  const nearMeCsvUrl = '/api/data?type=nearme';
+  const tourCsvUrl   = '/api/data?type=tour';
+  
+
   const campusBounds = [
     [22.446408,88.297989],[22.44672,88.298177],[22.446737,88.29875],
     [22.446909,88.299336],[22.446967,88.299775],[22.446993,88.300257],
