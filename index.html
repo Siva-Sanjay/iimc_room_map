@@ -3463,7 +3463,7 @@ ASSEMBLE!!`
         for (let y = minTileY; y <= maxTileY; y++) {
           const sub = subdomains[(x + y) % subdomains.length];
           const img1 = new Image();
-          img1.src = `https://${sub}.google.com/vt/lyrs=s&x=${x}&y=${y}&z={z}`;
+          img1.src = `https://${sub}.google.com/vt/lyrs=s&x=${x}&y=${y}&z=${z}`;
         }
       }
     });
