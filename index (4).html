@@ -1,0 +1,5607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://joka-compass.vercel.app/" />
+  <meta property="og:title" content="Joka Compass" />
+  <meta property="og:description" content="Campus Room Map & Navigation for IIM Calcutta" />
+  <meta property="og:image" content="https://joka-compass.vercel.app/icons/banner.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Joka Compass" />
+  <meta name="twitter:description" content="Campus Room Map & Navigation for IIM Calcutta" />
+  <meta name="twitter:image" content="https://joka-compass.vercel.app/icons/banner.png" />
+  <title>Joka Compass</title>
+  <link rel="icon" type="image/png" href="icons/app-icon.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Leaflet Rotate Plugin for touch/compass rotation -->
+  <script src="https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate.js"></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+  <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+
+  <!-- ========================================== -->
+  <!-- 📊 GOOGLE ANALYTICS 4 (GA4) INTEGRATION    -->
+  <!-- ========================================== -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-V9JMV0JCBS"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-V9JMV0JCBS');
+  </script>
+  <!-- ========================================== -->
+  <!-- PWA Manifest & Theme Color -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#00012e"> 
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Joka Compass">
+  <style>
+    * { 
+      box-sizing: border-box; 
+    }
+    
+    body, html { 
+      margin: 0; 
+      padding: 0; 
+      font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif;      
+      height: 100%; 
+      width: 100%; 
+      overflow: hidden; 
+      background-color: #0f172a;
+    }
+    #controls {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      padding: 10px 12px;
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      width: calc(100% - 24px);
+      max-width: 440px;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: none;
+    }
+
+    #controls.tour-minimized .controls-inputs-row {
+      display: none !important;
+    }
+    #controls.tour-minimized .author-tag {
+      display: none !important;
+    }
+    #controls.tour-minimized {
+      padding: 8px 14px;
+      width: auto;
+      max-width: 90%;
+    }
+
+    /* ================================================= */
+    /* TOP NAVIGATION DIRECTIONS ISLAND (GOOGLE MAPS)    */
+    /* ================================================= */
+    #directionsTopBar {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3650;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      padding: 10px 10px 10px 12px;
+      border-radius: 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      width: calc(100% - 24px);
+      max-width: 440px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      animation: slideDownNavIsland 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes slideDownNavIsland {
+      from { transform: translate(-50%, -18px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    .dir-island-main {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      width: 100%;
+    }
+    .dir-route-icons {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      flex: 0 0 16px;
+    }
+    .dir-dot-origin {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #3b82f6;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35);
+    }
+    .dir-dots-connector {
+      width: 2px;
+      height: 18px;
+      background-image: radial-gradient(circle, #94a3b8 1.2px, transparent 1.3px);
+      background-size: 2px 5px;
+      background-repeat: repeat-y;
+    }
+    .dir-pin-dest {
+      width: 14px;
+      height: 14px;
+      color: #ef4444;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dir-inputs-stack {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      position: relative;
+    }
+    .dir-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+    .dir-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 30px 0 12px;
+      border-radius: 11px;
+      border: 1.5px solid #d1d5db;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      outline: none;
+      transition: all 0.2s ease;
+      text-overflow: ellipsis;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    .dir-input::placeholder {
+      color: #9ca3af;
+      font-weight: 400;
+    }
+    .dir-input:focus {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+    }
+    .dir-input.is-my-loc {
+      color: #2563eb;
+      font-weight: 600;
+    }
+    .btn-dir-clear {
+      position: absolute;
+      right: 8px;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      border: none;
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 13px;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.15s ease;
+    }
+    .btn-dir-clear:hover {
+      background: #cbd5e1;
+      color: #0f172a;
+    }
+    .dir-input-wrap.has-value .btn-dir-clear {
+      display: flex;
+    }
+    .dir-right-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      flex: 0 0 28px;
+      padding: 1px 0;
+    }
+    .btn-dir-close {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.18s ease;
+    }
+    .btn-dir-close:hover {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+    .btn-dir-swap {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.2s ease;
+    }
+    .btn-dir-swap:hover {
+      background: rgba(59, 130, 246, 0.28);
+      color: #ffffff;
+      border-color: #60a5fa;
+    }
+    .dir-suggestions-box {
+      position: relative;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.99);
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      max-height: 235px;
+      overflow-y: auto;
+      display: none;
+      z-index: 3700;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      padding: 4px;
+      margin-top: 2px;
+    }
+    .dir-suggestion-special {
+      font-weight: 600;
+      color: #1d4ed8;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .dir-suggestion-special.map-pick {
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+    .dir-suggestion-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #eff6ff;
+      color: #2563eb;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 22px;
+    }
+    .dir-suggestion-icon.pin {
+      background: #fef2f2;
+      color: #ef4444;
+    }
+
+    /* splash loader */
+    #startupSplash {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background-color: #00012e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+  }
+
+  #startupSplash.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .startup-title {
+    font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 1.65rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+    margin: 0;
+  }
+
+  .j-track,
+  .j-outline,
+  .compass-ring {
+    fill: none;
+    stroke-linecap: butt;
+    stroke-linejoin: miter;
+  }
+
+  .j-track,
+  .j-outline {
+    stroke-width: 2.8;
+  }
+
+  .j-track {
+    stroke: rgba(59, 130, 246, 0.2);
+  }
+
+  .compass-ring {
+    stroke: rgba(59, 130, 246, 0.14);
+    stroke-width: 2.2;
+  }
+
+  .j-outline {
+    stroke: #ffffff;
+    stroke-dasharray: 35 65;
+    stroke-dashoffset: 100;
+    animation: loopOutline 1.6s linear infinite;
+  }
+
+  .compass-needle {
+    transform-origin: 50px 78px;
+    rotate: 30deg;
+    scale: 1.8;
+    animation: compassWobble 2.5s ease-in-out infinite;
+  }
+
+  @keyframes loopOutline {
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes compassWobble {
+    0%   { transform: rotate(-45deg); }
+    18%  { transform: rotate(115deg); }
+    36%  { transform: rotate(-20deg); }
+    54%  { transform: rotate(68deg); }
+    72%  { transform: rotate(-95deg); }
+    88%  { transform: rotate(35deg); }
+    100% { transform: rotate(-45deg); }
+  }
+
+  /* splash loader done */
+
+    .header-branding {
+      margin-bottom: 0px;
+    }
+    .header-branding h1 {
+      font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: #ffffff;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+      line-height: 1.2;
+    }
+    .brand-j-logo {
+      height: 1em;
+      width: auto;
+      display: inline-block;
+      margin-right: -1px;
+      transform: translateY(1px);
+      overflow: visible;
+    }
+    .compass-icon {
+      font-size: 16px;
+      display: inline-block;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.12));
+    }
+    .author-tag {
+      font-size: 11px;
+      color: #94a3b8;
+      margin: 1px 0 0 0;
+      font-weight: 400;
+      text-align: center;
+    }
+    .author-tag a {
+      color: #60a5fa;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .controls-inputs-row {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      margin-top: 6px;
+    }
+    .search-wrapper {
+      position: relative;
+      display: block;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .search-input-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #2563eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2;
+    }
+    input#search {
+      height: 40px;
+      width: 100%;
+      padding: 0 12px 0 34px;
+      border-radius: 11px;
+      border: 1.5px solid #d1d5db;
+      font-size: 13px;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      background: #ffffff;
+      color: #0f172a;
+      box-sizing: border-box;
+      transition: all 0.2s ease;
+      font-weight: 500;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);
+    }
+    input#search::placeholder {
+      color: #9ca3af;
+      font-weight: 400;
+    }
+    input#search:focus {
+      background: #ffffff;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+    }
+
+    /* BUILDING FILTER BUTTON & DROPDOWN */
+    .building-filter-wrapper {
+      position: relative;
+      flex: 0 0 40px;
+    }
+    button.building-filter-btn {
+      position: relative;
+      height: 40px;
+      width: 40px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      color: #334155;
+      border: 1.5px solid #d1d5db;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);
+    }
+    button.building-filter-btn:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+    button.building-filter-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 2.5px rgba(59, 130, 246, 0.45);
+    }
+    .building-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: 215px;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+      max-height: 240px;
+      overflow-y: auto;
+      display: none;
+      z-index: 1005;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      padding: 4px;
+    }
+    .building-option-item {
+      padding: 9px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #1e293b;
+      transition: background-color 0.15s ease;
+    }
+    .building-option-item:hover {
+      background-color: #f1f5f9;
+    }
+    .building-option-item.default-option {
+      color: #64748b;
+      border-bottom: 1px solid #f1f5f9;
+      border-radius: 8px 8px 4px 4px;
+      margin-bottom: 2px;
+    }
+    .building-option-item.selected {
+      background-color: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+
+    .suggestions-box {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+      max-height: 200px;
+      overflow-y: auto;
+      display: none;
+      z-index: 1005;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      padding: 4px;
+    }
+    .suggestion-item {
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #1c1c1e;
+    }
+    .suggestion-item:hover {
+      background-color: #f1f5f9;
+    }
+    .room-subtext {
+      margin-left: auto;
+      font-size: 11px;
+      color: #64748b;
+    }
+    #map {
+      height: 100vh;
+      width: 100vw;
+      background: #0f172a;
+      font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .leaflet-popup-content-wrapper {
+      background: #ffffff !important;
+      border-radius: 16px !important;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18) !important;
+      padding: 0 !important;
+      overflow: hidden;
+      width: 250px !important;
+    }
+    .leaflet-popup-content {
+      margin: 12px 14px !important;
+      line-height: 1.3 !important;
+    }
+    .leaflet-container a.leaflet-popup-close-button {
+      top: 10px !important;
+      right: 10px !important;
+      color: #94a3b8 !important;
+      width: 20px !important;
+      height: 20px !important;
+      font-size: 14px !important;
+    }
+    .popup-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .badge-location {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #f0fdf4;
+      color: #166534;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      background-color: #22c55e;
+      border-radius: 50%;
+    }
+    .popup-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0 0 2px 0;
+      letter-spacing: -0.3px;
+    }
+    .popup-subtitle {
+      font-size: 12px;
+      color: #64748b;
+      margin: 0 0 10px 0;
+      font-weight: 500;
+    }
+    .popup-subtitle a {
+      color: #2563eb;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .popup-subtitle a:hover {
+      color: #1d4ed8;
+    }
+    .popup-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .btn-open-maps {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 10px;
+      background-color: #0f172a;
+      color: #ffffff !important;
+      text-decoration: none;
+      font-weight: 600;
+      border-radius: 12px;
+      font-size: 12px;
+      height: 36px;
+    }
+    .btn-square {
+      flex: 0 0 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.2s ease;
+    }
+    .btn-square:hover {
+      background-color: #e2e8f0;
+    }
+    .btn-heart.saved svg {
+      fill: #ef4444;
+      stroke: #ef4444;
+    }
+
+    /* CUSTOM PLACE BUILDING LABELS (ROTATABLE, CONSTANT FONT SIZE ACROSS ZOOMS, CLICKABLE) */
+    .place-label-marker {
+      background: transparent !important;
+      border: none !important;
+      overflow: visible !important;
+    }
+    .place-label-text {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: center center;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 12px;
+      line-height: 1.15;
+      letter-spacing: 0.2px;
+      text-align: center;
+      white-space: nowrap;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+      padding: 4px 8px;
+      -webkit-text-stroke: 2.5px rgba(15, 23, 42, 0.92);
+      paint-order: stroke fill;
+      text-shadow:
+        0 1px 3px rgba(0, 0, 0, 0.95),
+        0 0 6px rgba(0, 0, 0, 0.85);
+      transition: opacity 0.2s ease;
+    }
+    .place-label-text:active {
+      opacity: 0.75;
+    }
+
+    #routeLoader {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2000;
+      background: rgba(255, 255, 255, 0.4); 
+      backdrop-filter: blur(1.5px); 
+      -webkit-backdrop-filter: blur(1.5px);
+      display: none; 
+      flex-direction: column;
+      align-items: center;
+      justify-content: center; 
+      gap: 12px;
+      text-align: center;
+      padding: 24px;
+    }
+    .lottie-loader-container {
+      width: 90px;
+      height: 90px;
+      pointer-events: none;
+    }
+   
+    #routeLoader span {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.4;
+      max-width: 80%;
+      text-shadow: 0 1px 4px rgba(255, 255, 255, 0.8);
+    }
+    #manualPickerUI {
+      position: absolute;
+      bottom: 85px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3000;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: white;
+      padding: 14px 20px;
+      border-radius: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+      width: calc(100% - 32px);
+      max-width: 360px;
+      transition: bottom 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    body.nav-sheet-open #manualPickerUI {
+      bottom: 140px;
+    }
+    #manualPickerUI p {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(0,0,0,0.90);
+    }
+    .manual-picker-actions {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+    .btn-confirm-location {
+      background: #01453b;
+      color: white;
+      border: none;
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-confirm-location:hover {
+      background: black;
+    }
+    .btn-cancel-picker {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #centerCrosshair {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2500;
+      pointer-events: none;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+    .crosshair-pin {
+      width: 4.5em;
+      height: 4.5em;
+      object-fit: contain;
+    }
+
+    /* ================================================= */
+    /* BOTTOM NAVIGATION ROUTE CARD (WALK & ROAD MODES)  */
+    /* ================================================= */
+    #routeNavSheet {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      z-index: 3600;
+      background: #ffffff;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.16);
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      padding: 14px 18px 16px 18px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      animation: slideUpNavSheet 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes slideUpNavSheet {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .nav-sheet-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .nav-sheet-dest {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      min-width: 0;
+      flex: 1;
+    }
+    .nav-sheet-dest span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .btn-nav-sheet-close {
+      background: transparent;
+      border: none;
+      color: #0f172a;
+      font-size: 20px;
+      line-height: 1;
+      padding: 2px 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+    }
+    .btn-nav-sheet-close:hover {
+      background: #f1f5f9;
+    }
+    .nav-sheet-middle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .nav-sheet-eta-group {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+    .nav-sheet-eta {
+      font-size: 26px;
+      font-weight: 800;
+      color: #00248a;
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+    }
+    .nav-sheet-dist {
+      font-size: 16px;
+      font-weight: 600;
+      color: #64748b;
+    }
+    .nav-mode-toggles {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 0 0 auto;
+    }
+    .nav-mode-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: #9ca3af;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      padding: 0;
+    }
+    .nav-mode-btn.active {
+      background: #00248a;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+    .nav-mode-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .nav-sheet-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 30px;
+    }
+    .nav-sheet-mode-label {
+      font-size: 18px;
+      font-weight: 500;
+      color: #475569;
+    }
+    .golf-cart-wrapper {
+      position: relative;
+      display: none;
+    }
+    .btn-call-golf-cart {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #dbeafe;
+      text-decoration: none;
+      color: #1e3a8a;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .btn-call-golf-cart:hover {
+      background: #bfdbfe;
+    }
+    .golf-cart-popover {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      right: 0;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-radius: 14px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+      padding: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 155px;
+      z-index: 3700;
+    }
+    .golf-cart-popover.show {
+      display: flex;
+    }
+    
+
+    #installToast {
+      position: absolute;
+      top: 118px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 3000;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: white;
+      padding: 10px 14px;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: calc(100% - 24px);
+      max-width: 400px;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #installToast.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .install-toast-text {
+      font-size: 12.5px;
+      font-weight: 600;
+      margin: 0;
+      flex: 1;
+    }
+    .btn-install-action {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-install-action:hover {
+      background: #1d4ed8;
+    }
+    .btn-install-close {
+      background: transparent;
+      color: #94a3b8;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    #bottomNav {
+      position: absolute;
+      bottom: 1%;
+      left: 0;
+      width: 96%;
+      margin: 2%;
+      height: 65px;
+      border-radius: 40px;
+      z-index: 4000;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      transition: all 0.2s ease;
+    }
+    #bottomNav.tour-hidden {
+      display: none !important;
+    }
+
+    .nav-tab {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 100%;
+      color: #64748b;
+      text-decoration: none;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: color 0.2s ease;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 0;
+    }
+    .nav-tab svg {
+      width: 22px;
+      height: 22px;
+      stroke: #64748b;
+      fill: none;
+      transition: all 0.3s ease;
+    }
+    .nav-tab.active {
+      color: #2563eb;
+    }
+    .nav-tab.active svg {      
+      stroke: #0053e4;
+      width: 25px;
+      height: 25px;
+    }
+
+    .leaflet-bottom {
+      bottom: 75px !important;
+      transition: bottom 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    body.nav-sheet-open .leaflet-bottom {
+      bottom: 130px !important;
+    }
+
+    /* ENHANCED ZOOM & LOCATION BUTTONS STYLING */
+    .leaflet-control-zoom-in, 
+    .leaflet-control-zoom-out {
+      width: 36px !important;
+      height: 36px !important;
+      line-height: 34px !important;
+      font-size: 20px !important;
+      font-weight: bold !important;
+    }
+
+    .leaflet-control-locate-container {
+      margin-bottom: 8px !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+
+    /* UNIFIED LOCATE BUTTON STYLING */
+    .leaflet-control-locate {
+      background: #2563eb !important;
+      border-radius: 8px !important;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4) !important;
+      cursor: pointer;
+      width: 36px !important;
+      height: 36px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-decoration: none !important;
+      transition: all 0.2s ease;
+      border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    }
+    .leaflet-control-locate:hover {
+      background-color: #1d4ed8 !important;
+    }
+    .leaflet-control-locate.compass-mode {
+      background-color: #2563eb !important;
+      border-color: rgba(255, 255, 255, 0.4) !important;
+      box-shadow: 0 0 12px rgba(37, 99, 235, 0.6) !important;
+    }
+    .leaflet-control-locate svg {
+      width: 20px;
+      height: 20px;
+      color: #ffffff;
+      fill: none;
+      display: block;
+      margin: 0 auto;
+      transition: transform 0.2s ease;
+    }
+    .leaflet-control-locate.compass-mode svg {
+      fill: #ffffff;
+    }
+    .leaflet-control-locate.locating svg {
+      animation: pulseLocate 1.2s infinite ease-in-out;
+    }
+    @keyframes pulseLocate {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.2); opacity: 0.7; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .tab-panel-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 120%;
+      z-index: 3500;
+      background: #0f172a;
+      display: none;
+      flex-direction: column;
+      padding: 20px ;
+      padding-bottom: 80%;
+      scrollbar-width: none;
+      overflow-y: auto;
+      color: #ffffff;
+    }
+    .tab-panel-overlay.active {
+      display: flex;
+    }
+
+    .tab-panel-top-banner {
+      width: 100%;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .tab-panel-branding {
+      font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 0px;
+    }
+
+    .tab-panel-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .tab-panel-desc {
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.4;
+      margin-bottom: 16px;
+    }
+
+    /* MAGAZINE HERO WITH ABSOLUTE TEXT OVERLAY */
+    .about-mag-hero-wrapper {
+      position: relative;
+      width: 100%;
+      min-height: 200px;
+      overflow: hidden;
+      margin-bottom: 2em;
+      flex-shrink: 0;
+      background: #091221;
+      padding: 10px 0;
+    }
+
+    .about-mag-hero-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      z-index: 1;
+    }
+
+    /* DARK SHADOW GRADIENTS FOR LEGIBILITY */
+    .about-mag-hero-gradient {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 2;
+      background: linear-gradient(
+        to bottom,
+        rgba(9, 18, 33, 0.85) 0%,
+        rgba(9, 18, 33, 0.65) 45%,
+        rgba(9, 18, 33, 0.95) 90%,
+        #091221 100%
+      );
+    }
+
+    .about-mag-header-content {
+      position: relative;
+      z-index: 3;
+      padding: 24px 20px 20px 20px;
+    }
+
+    .about-mag-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #60a5fa;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .about-mag-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0 0 2px 0;
+      letter-spacing: -0.5px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    .about-mag-title span {
+      color: #3b82f6;
+    }
+
+    .about-mag-subtitle {
+      font-size: 14px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin: 0 0 12px 0;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    }
+
+    .about-mag-desc {
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.5;
+      margin: 0;
+      max-width: 82%;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+    }
+
+    /* MAGAZINE STYLE ABOUT PAGE STYLING */
+    #panelAbout {
+      background: #091221; 
+      padding-right: 0;
+      padding-left: 0;
+    }
+
+    /* EXPLORE JOKA SECTION */
+    .about-mag-section {
+      padding: 0 20px;
+    }
+
+    .about-mag-sec-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0 0 4px 0;
+    }
+
+    /* 2x2 FEATURE GRID */
+    .about-mag-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px 16px;
+      margin: 15px 0 30px 0;
+    }
+
+    .about-mag-grid-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .about-mag-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(30, 58, 138, 0.35);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #60a5fa;
+      margin-bottom: 10px;
+    }
+
+    .about-mag-grid-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0 0 4px 0;
+    }
+
+    .about-mag-grid-desc {
+      font-size: 11.5px;
+      color: #94a3b8;
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    /* DEVELOPER CARD FOOTER */
+    .about-mag-dev-card {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .about-mag-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      flex: 0 0 48px;
+    }
+
+    .about-mag-dev-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .about-mag-dev-label {
+      font-size: 10px;
+      color: #64748b;
+      margin: 0 0 2px 0;
+    }
+
+    .about-mag-dev-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0 0 4px 0;
+    }
+
+    .about-mag-dev-quote {
+      font-size: 11px;
+      color: #94a3b8;
+      line-height: 1.35;
+      font-style: italic;
+      margin: 0;
+    }
+
+    .about-mag-socials {
+      display: flex;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    .about-mag-social-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .about-mag-social-btn:hover {
+      background: #2563eb;
+    }
+
+    /* 2-COLUMN TOUR GRID STYLING WITH TEXT OVERLAY & GRADIENT */
+    .tour-buttons-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .tour-select-card {
+      position: relative;
+      height: 220px;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      background: #1e293b;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .tour-select-card:hover, .tour-select-card:active {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+    .tour-card-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .tour-card-info {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 30px 12px 12px 12px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.5) 60%, transparent 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .tour-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0 0 2px 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.3;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    }
+    .tour-card-sub {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin: 0;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    }
+
+    /* FLUSH FULL-BLEED TOUR FLOATING MODAL */
+    #tourFloatingModal {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3800;
+      width: calc(100% - 28px);
+      max-width: 440px;
+      height: 136px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border-radius: 20px;
+      padding: 0;
+      overflow: hidden;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      display: none;
+      flex-direction: row;
+      align-items: stretch;
+      color: #ffffff;
+    }
+
+    .tour-modal-img {
+      width: 128px;
+      height: 100%;
+      object-fit: cover;
+      flex: 0 0 128px;
+      display: none;
+    }
+
+    .tour-modal-text-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0px 44px 0px 14px;
+      min-width: 0;
+    }
+
+    .tour-step-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: #60a5fa;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+
+    .tour-modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0 0 4px 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+      padding-right: 16px;
+    }
+
+    .tour-modal-desc {
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.35;
+      margin: 0;
+      max-height: 68px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .tour-modal-desc::-webkit-scrollbar {
+      display: none;
+    }
+
+    .btn-tour-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+    #btnTourPrev {
+      left: 8px;
+    }
+    #btnTourNext {
+      right: 8px;
+    }
+    .btn-tour-arrow:hover {
+      background: rgba(15, 23, 42, 0.85);
+    }
+    .btn-tour-arrow:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+    }
+
+    .btn-tour-close {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      z-index: 10;
+      background: transparent;
+      border: none;
+      font-size: 18px;
+      color: #94a3b8;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px;
+    }
+    .btn-tour-close:hover {
+      color: #ffffff;
+    }
+
+    .saved-list-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    .saved-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .saved-card:active {
+      scale: 0.98;
+      background: #f1f5f9;
+    }
+    .saved-card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 40px;
+      color: #2563eb;
+    }
+    .saved-card-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .saved-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0 0 2px 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .saved-card-subtitle {
+      font-size: 12px;
+      color: #64748b;
+      margin: 0;
+      font-weight: 500;
+    }
+    .saved-card-arrow {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0f172a;
+      flex: 0 0 32px;
+    }
+    .saved-empty-msg {
+      text-align: center;
+      padding: 40px 20px;
+      color: #94a3b8;
+      font-size: 14px;
+      font-weight: 500;
+      grid-column: 1 / -1;
+    }
+
+    #nearMeBar {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3000;
+      display: none;
+      flex-direction: column;
+      width: calc(100% - 24px);
+      max-width: 440px;
+      padding: 10px 12px;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      gap: 8px;
+    }
+
+    /* 2-ROW HORIZONTALLY SCROLLABLE DYNAMIC WIDTH GRID */
+    .nearme-pills-grid {
+      display: grid;
+      grid-template-rows: repeat(2, auto);
+      grid-auto-flow: column;
+      grid-auto-columns: max-content;
+      gap: 8px;
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .nearme-pills-grid::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nearme-pill {
+      border: 1.5px solid #334155;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 9px 18px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      white-space: nowrap;
+    }
+
+    .nearme-pill.active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+    }
+
+    .custom-poi-icon {
+      background: transparent;
+      border: none;
+    }
+
+    .tour-red-marker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      pointer-events: auto;
+    }
+    .tour-marker-pin-wrapper {
+      width: 24px;
+      height: 32px;
+      flex: 0 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tour-marker-pin {
+      width: 24px;
+      height: 32px;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35));
+    }
+    .tour-marker-badge {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      line-height: 1.2;
+    }
+
+    .leaflet-pane > svg,
+    .leaflet-pane > canvas,
+    .leaflet-zoom-animated {
+      will-change: transform;
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+      image-rendering: -webkit-optimize-contrast;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="startupSplash" role="status" aria-label="Loading Joka Compass">
+    <svg viewBox="0 0 100 125" width="120" height="150" aria-hidden="true">
+      <path class="j-track" d="M 69 14 H 86 V 78 A 36 36 0 1 1 26.86 50.42 L 37.79 63.45 A 19 19 0 1 0 69 78 Z" />
+      <path class="compass-ring" d="M 37.79 63.45 A 19 19 0 0 1 69 78" />
+      <path class="j-outline" pathLength="100" d="M 69 14 H 86 V 78 A 36 36 0 1 1 26.86 50.42 L 37.79 63.45 A 19 19 0 1 0 69 78 Z" />
+      <g class="compass-needle">
+        <polygon points="50,62.5 53.4,78 46.6,78" fill="#ef4444" />
+        <polygon points="50,93.5 53.4,78 46.6,78" fill="#3b82f6" />
+        <circle cx="50" cy="78" r="2" fill="#ffffff" />
+      </g>
+    </svg>
+    <p class="startup-title">Joka Compass</p>
+  </div>
+
+<!-- FULL SCREEN LOADER HTML -->
+<div id="routeLoader">
+  <div class="lottie-loader-container">
+    <lottie-player
+      src="/compass_loader.json"
+      background="transparent" speed="1"
+      style="width: 100%; height: 100%;"
+      loop autoplay>
+    </lottie-player>
+  </div>
+  <span id="loaderText">Loading...</span> 
+</div>
+
+<!-- Manual source/destination location picker -->
+<div id="manualPickerUI">
+  <p id="manualPickerLabel">Move the map to set your start position</p>
+  <div class="manual-picker-actions">
+    <button type="button" class="btn-cancel-picker" onclick="cancelManualLocation()">Cancel</button>
+    <button type="button" class="btn-confirm-location" onclick="confirmManualLocation()">Confirm Location</button>
+  </div>
+</div>
+
+<!-- CENTER CROSSHAIR PIN -->
+<div id="centerCrosshair">
+  <img class="crosshair-pin" src="/images/loc_pointer.png" alt="" />
+</div>
+
+<!-- GOOGLE MAPS-STYLE DIRECTIONS TOP ISLAND -->
+<div id="directionsTopBar">
+  <div class="dir-island-main">
+    <div class="dir-route-icons" aria-hidden="true">
+      <span class="dir-dot-origin"></span>
+      <span class="dir-dots-connector"></span>
+      <span class="dir-pin-dest">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+        </svg>
+      </span>
+    </div>
+
+    <div class="dir-inputs-stack">
+      <div class="dir-input-wrap has-value" id="dirSourceWrap">
+        <input type="text" id="dirSourceInput" class="dir-input is-my-loc" value="Your location" placeholder="Choose start location..." autocomplete="off"
+          onfocus="handleDirFieldFocus('source')" oninput="handleDirFieldInput('source')" onkeydown="handleDirFieldKeyDown(event, 'source')">
+        <button type="button" class="btn-dir-clear" onclick="clearDirField('source')" aria-label="Clear start location">×</button>
+      </div>
+      <div class="dir-input-wrap has-value" id="dirDestWrap">
+        <input type="text" id="dirDestInput" class="dir-input" placeholder="Choose destination..." autocomplete="off"
+          onfocus="handleDirFieldFocus('dest')" oninput="handleDirFieldInput('dest')" onkeydown="handleDirFieldKeyDown(event, 'dest')">
+        <button type="button" class="btn-dir-clear" onclick="clearDirField('dest')" aria-label="Clear destination">×</button>
+      </div>
+    </div>
+
+    <div class="dir-right-actions">
+      <button type="button" class="btn-dir-close" onclick="closeRouteNavigation(true)" aria-label="Exit navigation" title="Close directions">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <button type="button" class="btn-dir-swap" onclick="swapNavigationEndpoints()" aria-label="Swap start and destination" title="Swap start and destination">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="8" y1="4" x2="8" y2="20"></line>
+          <polyline points="4 8 8 4 12 8"></polyline>
+          <line x1="16" y1="20" x2="16" y2="4"></line>
+          <polyline points="12 16 16 20 20 16"></polyline>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="dirSuggestionsBox" class="dir-suggestions-box"></div>
+</div>
+
+<div id="controls">
+  <div class="header-branding">
+    <h1><svg class="brand-j-logo" xmlns="http://www.w3.org/2000/svg" viewBox="14 25 90 100" role="img" aria-label="J Compass Logo" style="display: inline-block; background-color: transparent;">
+  <path
+    d="M 37.79 63.45 A 19 19 0 0 1 69 78"
+    fill="none"
+    stroke="rgba(59, 130, 246, 0.14)"
+    stroke-width="2.2"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+  />
+  <path
+    d="M 69 14 H 86 V 78 A 36 36 0 1 1 26.86 50.42 L 37.79 63.45 A 19 19 0 1 0 69 78 Z"
+    fill="#fff"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+  />
+  <g transform="translate(50 78) rotate(45) scale(4.2) translate(-50 -78)">
+    <polygon points="50,62.5 53.4,78 46.6,78" fill="#ef4444" />
+    <polygon points="50,93.5 53.4,78 46.6,78" fill="#3b82f6" />
+    <circle cx="50" cy="78" r="2" fill="#ffffff" />
+  </g>
+</svg>oka Compass</h1>
+    <p class="author-tag">By <a href="https://www.linkedin.com/in/r-siva-sanjay/" target="_blank" rel="noopener noreferrer">Siva Sanjay</a></p>
+  </div>
+  <div class="controls-inputs-row">
+    <div class="search-wrapper">
+      <span class="search-input-icon" onclick="performSearch()" title="Search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </span>
+      <input type="text" id="search" placeholder="Search your room no/name..." autocomplete="off" oninput="handleSearchInput()" onkeydown="handleKeyPress(event)" onfocus="handleSearchInput()">
+      <div id="suggestionsBox" class="suggestions-box"></div>
+    </div>
+
+    <div class="building-filter-wrapper">
+      <input type="hidden" id="buildingFilter" value="ALL">
+      <button type="button" id="buildingFilterBtn" class="building-filter-btn" onclick="toggleBuildingDropdown(event)" aria-label="Filter by building" title="Pick a building">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+        </svg>
+      </button>
+      <div id="buildingDropdownMenu" class="building-dropdown-menu"></div>
+    </div>
+  </div>
+</div>
+
+<!-- NEAR ME TOP FILTER BAR WITH DARK THEME AND JOKA COMPASS BRANDING -->
+<div id="nearMeBar">
+  <div class="header-branding">
+    <h1><svg class="brand-j-logo" xmlns="http://www.w3.org/2000/svg" viewBox="14 25 90 100" role="img" aria-label="J Compass Logo" style="display: inline-block; background-color: transparent;">
+  <path
+    d="M 37.79 63.45 A 19 19 0 0 1 69 78"
+    fill="none"
+    stroke="rgba(59, 130, 246, 0.14)"
+    stroke-width="2.2"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+  />
+  <path
+    d="M 69 14 H 86 V 78 A 36 36 0 1 1 26.86 50.42 L 37.79 63.45 A 19 19 0 1 0 69 78 Z"
+    fill="#fff"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+  />
+  <g transform="translate(50 78) rotate(45) scale(4.2) translate(-50 -78)">
+    <polygon points="50,62.5 53.4,78 46.6,78" fill="#ef4444" />
+    <polygon points="50,93.5 53.4,78 46.6,78" fill="#3b82f6" />
+    <circle cx="50" cy="78" r="2" fill="#ffffff" />
+  </g>
+</svg>oka Compass</h1>
+    <p class="author-tag">By <a href="https://www.linkedin.com/in/r-siva-sanjay/" target="_blank" rel="noopener noreferrer">Siva Sanjay</a></p>
+  </div>
+  <div class="nearme-pills-grid" id="nearMePillsGrid"></div>
+</div>
+
+<!-- PWA INSTALL TOAST HTML -->
+<div id="installToast">
+  <p class="install-toast-text">Wanna experience this like an App?</p>
+  <button class="btn-install-action" id="installBtn">Install</button>
+  <button class="btn-install-close" id="closeInstallToast">×</button>
+</div>
+
+<!-- TAB 3: CAMPUS TOUR PANEL -->
+<div id="panelTour" class="tab-panel-overlay">
+  <div class="tab-panel-top-banner">
+    <div class="tab-panel-branding"><svg class="brand-j-logo" xmlns="http://www.w3.org/2000/svg" viewBox="14 25 90 100" role="img" aria-label="J Compass Logo" style="display: inline-block; background-color: transparent;">
+  <path
+    d="M 37.79 63.45 A 19 19 0 0 1 69 78"
+    fill="none"
+    stroke="rgba(59, 130, 246, 0.14)"
+    stroke-width="2.2"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+  />
+  <path
+    d="M 69 14 H 86 V 78 A 36 36 0 1 1 26.86 50.42 L 37.79 63.45 A 19 19 0 1 0 69 78 Z"
+    fill="#fff"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+  />
+  <g transform="translate(50 78) rotate(45) scale(4.2) translate(-50 -78)">
+    <polygon points="50,62.5 53.4,78 46.6,78" fill="#ef4444" />
+    <polygon points="50,93.5 53.4,78 46.6,78" fill="#3b82f6" />
+    <circle cx="50" cy="78" r="2" fill="#ffffff" />
+  </g>
+</svg>oka Compass</div>
+  </div>
+  <h2 class="tab-panel-title"> 🗺️ Campus Tour Guide</h2>
+  <p class="tab-panel-desc">Select a guided tour below to explore Joka step-by-step.</p>
+  <div id="tourCategoryGrid" class="tour-buttons-grid"></div>
+</div>
+
+<!-- FLOATING COMPACT DARK TOUR DIALOG -->
+<div id="tourFloatingModal">
+  <button class="btn-tour-close" onclick="exitCampusTour()" title="Exit Tour">✕</button>
+  <button id="btnTourPrev" class="btn-tour-arrow" onclick="navigateTourStep(-1)" aria-label="Previous">‹</button>
+  
+  <img id="tourModalImg" class="tour-modal-img" src="" alt="Location Image" onerror="this.style.display='none';" />
+  
+  <div class="tour-modal-text-group">
+    <div id="tourStepBadge" class="tour-step-badge">1/10</div>
+    <h3 id="tourModalTitle" class="tour-modal-title">Building Name</h3>
+    <p id="tourModalDesc" class="tour-modal-desc">Location description details go here...</p>
+  </div>
+  
+  <button id="btnTourNext" class="btn-tour-arrow" onclick="navigateTourStep(1)" aria-label="Next">›</button>
+</div>
+
+<!-- TAB 4: SAVED LOCATIONS PANEL -->
+<div id="panelSaved" class="tab-panel-overlay">
+  <div class="tab-panel-top-banner">
+    <div class="tab-panel-branding"><svg class="brand-j-logo" xmlns="http://www.w3.org/2000/svg" viewBox="14 25 90 100" role="img" aria-label="J Compass Logo" style="display: inline-block; background-color: transparent;">
+  <path
+    d="M 37.79 63.45 A 19 19 0 0 1 69 78"
+    fill="none"
+    stroke="rgba(59, 130, 246, 0.14)"
+    stroke-width="2.2"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+  />
+  <path
+    d="M 69 14 H 86 V 78 A 36 36 0 1 1 26.86 50.42 L 37.79 63.45 A 19 19 0 1 0 69 78 Z"
+    fill="#fff"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+  />
+  <g transform="translate(50 78) rotate(45) scale(4.2) translate(-50 -78)">
+    <polygon points="50,62.5 53.4,78 46.6,78" fill="#ef4444" />
+    <polygon points="50,93.5 53.4,78 46.6,78" fill="#3b82f6" />
+    <circle cx="50" cy="78" r="2" fill="#ffffff" />
+  </g>
+</svg>oka Compass</div>
+  </div>
+  <h2 class="tab-panel-title"> ❤ Saved Locations</h2>
+  <p class="tab-panel-desc">Your favorited rooms, spots, and bookmarked campus locations appear below.</p>
+  <div id="savedList" class="saved-list-container"></div>
+</div>
+
+<!-- TAB 5: ABOUT PANEL (MAGAZINE HERO OVERLAY) -->
+<div id="panelAbout" class="tab-panel-overlay">
+  <div class="tab-panel-top-banner">
+    <div class="tab-panel-branding"><svg class="brand-j-logo" xmlns="http://www.w3.org/2000/svg" viewBox="14 25 90 100" role="img" aria-label="J Compass Logo" style="display: inline-block; background-color: transparent;">
+  <path
+    d="M 37.79 63.45 A 19 19 0 0 1 69 78"
+    fill="none"
+    stroke="rgba(59, 130, 246, 0.14)"
+    stroke-width="2.2"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+  />
+  <path
+    d="M 69 14 H 86 V 78 A 36 36 0 1 1 26.86 50.42 L 37.79 63.45 A 19 19 0 1 0 69 78 Z"
+    fill="#fff"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+  />
+  <g transform="translate(50 78) rotate(45) scale(4.2) translate(-50 -78)">
+    <polygon points="50,62.5 53.4,78 46.6,78" fill="#ef4444" />
+    <polygon points="50,93.5 53.4,78 46.6,78" fill="#3b82f6" />
+    <circle cx="50" cy="78" r="2" fill="#ffffff" />
+  </g>
+</svg>oka Compass</div>
+  </div>
+  
+  <div class="about-mag-hero-wrapper">
+    <img 
+      src="images/campus.jpg" 
+      alt="IIM Calcutta Campus aerial view" 
+      class="about-mag-hero-bg"
+      onerror="this.onerror=null; this.src='campus.jpg';" 
+    />
+    <div class="about-mag-hero-gradient"></div>
+    <div class="about-mag-header-content">
+      <div class="about-mag-tag">ABOUT</div>
+      <h1 class="about-mag-title">Joka <span>Compass</span></h1>
+      <p class="about-mag-subtitle">Your guide to IIM Calcutta</p>
+      <p class="about-mag-desc">
+        Joka Compass helps you find rooms, locate key facilities, and navigate the IIM Calcutta campus with ease.
+      </p>
+    </div>
+  </div>
+
+  <div class="about-mag-section">
+    <h2 class="about-mag-sec-title">Everything you need, all in one place.</h2>
+
+    <div class="about-mag-grid">
+      <div class="about-mag-grid-item">
+        <div class="about-mag-icon-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <h3 class="about-mag-grid-title">Find places</h3>
+        <p class="about-mag-grid-desc">Search for the rooms & get the exact locations, best route & ETA.</p>
+      </div>
+
+      <div class="about-mag-grid-item">
+        <div class="about-mag-icon-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <h3 class="about-mag-grid-title">Near Me</h3>
+        <p class="about-mag-grid-desc"> Find your nearest Washrooms, eateries, stores and iconic spots.</p>
+      </div>
+
+      <div class="about-mag-grid-item">
+        <div class="about-mag-icon-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+        </div>
+        <h3 class="about-mag-grid-title">Campus tour</h3>
+        <p class="about-mag-grid-desc">Guided tours of campus, academic blocks, hostels and sports facilities.</p>
+      </div>
+
+      <div class="about-mag-grid-item">
+        <div class="about-mag-icon-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+        <h3 class="about-mag-grid-title">Save locations</h3>
+        <p class="about-mag-grid-desc">Click the heart button on locations to save the places you need later.</p>
+      </div>
+    </div>
+
+    <div class="about-mag-dev-card">
+      <div class="about-mag-avatar">
+        <img
+          src="/images/dev_photo.jpg"
+          alt="Profile" style="width: 48px; height: 48px; object-fit: cover; border-radius: 50%;"
+        />
+      </div>
+      <div class="about-mag-dev-info">
+        <div class="about-mag-dev-label">Designed & Built by</div>
+        <div class="about-mag-dev-name">Siva Sanjay</div>
+        <p class="about-mag-dev-quote">"20gms of code, 80gms of Joka Spirit. Text me for any feedback and comments."</p>
+      </div>
+      <div class="about-mag-socials">
+        <a href="https://www.linkedin.com/in/r-siva-sanjay/" target="_blank" rel="noopener noreferrer" class="about-mag-social-btn" title="LinkedIn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+        </a>
+        <a href="https://www.instagram.com/sanju_sapien/" target="_blank" rel="noopener noreferrer" class="about-mag-social-btn" title="Instagram">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="map"></div>
+
+<!-- BOTTOM ROUTE NAVIGATION CARD (WALK / ROAD TOGGLE + CALL GOLF CART) -->
+<div id="routeNavSheet">
+  <div class="nav-sheet-top-row">
+    <div class="nav-sheet-dest">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="#ef4444" stroke="#ef4444" stroke-width="1.5" style="flex:0 0 16px;">
+        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+      </svg>
+      <span id="navSheetDestName">Destination</span>
+    </div>
+    <button type="button" class="btn-nav-sheet-close" onclick="closeRouteNavigation(true)" aria-label="Close directions" title="Close directions">✕</button>
+  </div>
+
+  <div class="nav-sheet-middle-row">
+    <div class="nav-sheet-eta-group">
+      <span id="navSheetEta" class="nav-sheet-eta">-- Minutes</span>
+      <span id="navSheetDist" class="nav-sheet-dist">(--Km)</span>
+    </div>
+    <div class="nav-mode-toggles">
+      <button type="button" id="btnModeWalk" class="nav-mode-btn active" onclick="switchTravelMode('walk')" aria-label="Walk mode" title="By Walk">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="13.5" cy="4.5" r="2"/>
+          <path d="M14.1 8.5c-.4-.6-1.1-1-1.9-1-.5 0-.9.1-1.3.4L7.5 10v4.5h2V11.2l1.8-1.1-1.3 5.4-3.5 5.5h2.3l2.9-4.5 2.3 2v2.5h2v-3.5l-2.6-2.2.8-3.3 1.7 1.7H19v-2h-2.5l-2.4-2.2z"/>
+        </svg>
+      </button>
+      <button type="button" id="btnModeRoad" class="nav-mode-btn" onclick="switchTravelMode('road')" aria-label="Road / Vehicle mode" title="By Road">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.85 7h10.29l1.08 3.11H5.77L6.85 7zM19 17H5v-5h14v5z"/>
+          <circle cx="7.5" cy="14.5" r="1.5"/>
+          <circle cx="16.5" cy="14.5" r="1.5"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="nav-sheet-bottom-row">
+    <span id="navSheetModeLabel" class="nav-sheet-mode-label">By Walk</span>
+    <div id="golfCartWrapper" class="golf-cart-wrapper">
+      <div id="golfCartPopover" class="golf-cart-popover">
+        <a href="tel:+919876543210" class="btn-call-golf-cart" onclick="logBehaviorEvent('GOLF_CART_CALL', 'Cart 1', '+917044477828')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+          Call Cart 1
+        </a>
+        <a href="tel:+919876543211" class="btn-call-golf-cart" onclick="logBehaviorEvent('GOLF_CART_CALL', 'Cart 2', '+917044477829')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+          Call Cart 2
+        </a>
+      </div>
+      <button type="button" class="btn-call-golf-cart" onclick="toggleGolfCartPopover(event)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+        Call golf cart
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- 5-TAB BOTTOM NAVIGATION BAR -->
+<nav id="bottomNav">
+  <button class="nav-tab active" id="tabHome" onclick="switchTab('home')">
+    <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2h-4v-10H9v10H5a2 2 0 0 1-2-2Z"></path>
+    </svg>
+    <span>Home</span>
+  </button>
+  
+  <button class="nav-tab" id="tabNearme" onclick="switchTab('nearme')">
+    <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+      <circle cx="12" cy="10" r="3"></circle>
+    </svg>
+    <span>Near Me</span>
+  </button>
+  
+  <button class="nav-tab" id="tabTour" onclick="switchTab('tour')">
+    <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+      <line x1="8" y1="2" x2="8" y2="18"></line>
+      <line x1="16" y1="6" x2="16" y2="22"></line>
+    </svg>
+    <span>Tour</span>
+  </button>
+  
+  <button class="nav-tab" id="tabSaved" onclick="switchTab('saved')">
+    <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+    </svg>
+    <span>Saved</span>
+  </button>
+
+  <button class="nav-tab" id="tabAbout" onclick="switchTab('about')">
+    <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="16" x2="12" y2="12"></line>
+      <line x1="12" y1="8" x2="12.01" y2="8"></line>
+    </svg>
+    <span>About</span>
+  </button>
+</nav>
+
+<script>
+  function trackEvent(eventName) {
+    if (typeof gtag === 'function') {
+      gtag('event', eventName);
+    }
+  }
+
+  // ==========================================
+  // 📊 CUSTOM GOOGLE SHEETS ANALYTICS LOGGER
+  // ==========================================
+  const ANALYTICS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyWa1KFB_GYx5eEfOU7MwgNIGjffYc8gAFItINk1czves7vJMT0tIXd5REntF02tiCPBw/exec';
+
+  function getOrCreateSessionId() {
+    let sid = sessionStorage.getItem('joka_session_id');
+    if (!sid) {
+      sid = 'SES-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+      sessionStorage.setItem('joka_session_id', sid);
+    }
+    return sid;
+  }
+
+  function formatCurrentISTTime() {
+    return new Date().toLocaleTimeString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour12: false,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
+  }
+
+  function getActivePageName() {
+    const path = window.location.pathname.replace('/', '').toLowerCase();
+    if (path === 'nearme') return 'Near Me';
+    if (path === 'tour') return 'Tour';
+    if (path === 'saved') return 'Saved';
+    if (path === 'about') return 'About';
+    return 'Home';
+  }
+
+  function logBehaviorEvent(eventType, targetName, metadata = '', sourcePage = null, useBeacon = false) {
+    const payload = JSON.stringify({
+      type: 'EVENT',
+      sessionId: getOrCreateSessionId(),
+      eventType: eventType,
+      targetName: stripHtml(targetName),
+      metadata: metadata,
+      sourcePage: sourcePage || getActivePageName()
+    });
+
+    if (useBeacon && navigator.sendBeacon) {
+      const blob = new Blob([payload], { type: 'text/plain;charset=utf-8' });
+      navigator.sendBeacon(ANALYTICS_WEBHOOK_URL, blob);
+      return;
+    }
+
+    try {
+      fetch(ANALYTICS_WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        keepalive: useBeacon,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: payload
+      });
+    } catch (_) {}
+  }
+
+  async function logCustomAnalytics(eventType) {
+    const sessionId = getOrCreateSessionId();
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const appMode = isStandalone ? 'PWA Standalone' : 'Web Browser';
+
+    let gpsCoords = 'Not Granted';
+
+    if (typeof rawUserLocation !== 'undefined' && rawUserLocation) {
+      gpsCoords = `${rawUserLocation[0].toFixed(6)}, ${rawUserLocation[1].toFixed(6)}`;
+    } else if ('permissions' in navigator && navigator.permissions.query) {
+      try {
+        const perm = await navigator.permissions.query({ name: 'geolocation' });
+        if (perm.state === 'granted') {
+          await new Promise((resolve) => {
+            navigator.geolocation.getCurrentPosition(
+              (pos) => {
+                rawUserLocation = [pos.coords.latitude, pos.coords.longitude];
+                gpsCoords = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
+                resolve();
+              },
+              () => resolve(),
+              { enableHighAccuracy: false, timeout: 4000, maximumAge: 60000 }
+            );
+          });
+        }
+      } catch (_) {}
+    }
+
+    const payload = {
+      type: 'ANALYTICS',
+      sessionId: sessionId,
+      event: eventType,
+      gpsCoords: gpsCoords,
+      appMode: appMode,
+      userAgent: navigator.userAgent
+    };
+
+    try {
+      fetch(ANALYTICS_WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+    } catch (err) {
+      console.log('Analytics log failed silently:', err);
+    }
+  }
+  
+  function sendSessionEndBeacon() {
+    const sessionId = sessionStorage.getItem('joka_session_id');
+    if (!sessionId) return;
+
+    const payload = JSON.stringify({
+      type: 'ANALYTICS',
+      sessionId: sessionId,
+      event: 'SESSION_END'
+    });
+
+    if (navigator.sendBeacon) {
+      const blob = new Blob([payload], { type: 'text/plain;charset=utf-8' });
+      navigator.sendBeacon(ANALYTICS_WEBHOOK_URL, blob);
+    } else {
+      fetch(ANALYTICS_WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        keepalive: true,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: payload
+      });
+    }
+  }
+
+  window.addEventListener('load', () => {
+    if (!sessionStorage.getItem('joka_session_logged')) {
+      sessionStorage.setItem('joka_session_logged', 'true');
+      logCustomAnalytics('SESSION_START');
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      if (typeof isTourActive !== 'undefined' && isTourActive && typeof activeTourTracker !== 'undefined' && activeTourTracker) {
+        finalizeTourAnalytics('Dropped Off (Tab Hidden)');
+      }
+      sendSessionEndBeacon();
+    }
+  });
+  window.addEventListener('pagehide', sendSessionEndBeacon);
+
+  // SAFE STRING HELPERS FOR HTML ATTRIBUTES & SAVED LIST
+  function stripHtml(html) {
+    if (!html) return '';
+    return String(html).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function escapeJsAttr(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, "\\'")
+      .replace(/\r/g, '\\r')
+      .replace(/\n/g, '\\n');
+      
+  }
+
+  function isPlaceCategory(row) {
+    return (row && row.Category ? row.Category.trim().toLowerCase() : '') === 'place';
+  }
+
+  // GLOBAL LIVE LOCATION CACHE ENGINE
+  let cachedUserLocation = null;
+  let rawUserLocation = null;
+  let bgLocationInterval = null;
+
+  function updateBackgroundLocation() {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        let uLat = pos.coords.latitude;
+        let uLng = pos.coords.longitude;
+        rawUserLocation = [uLat, uLng];
+
+        const distanceToCentre = getHaversineDistance(uLat, uLng, IIM_CENTRE[0], IIM_CENTRE[1]);
+        if (distanceToCentre > 600) {
+          uLat = IIM_MAIN_GATE[0];
+          uLng = IIM_MAIN_GATE[1];
+        }
+        cachedUserLocation = [uLat, uLng];
+      },
+      (err) => { console.log('Background location update silent fail:', err); },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+    );
+  }
+
+  function initLocationTrackingIfGranted() {
+    if ('permissions' in navigator && navigator.permissions.query) {
+      navigator.permissions.query({ name: 'geolocation' }).then((result) => {
+        if (result.state === 'granted') {
+          updateBackgroundLocation();
+          if (!bgLocationInterval) {
+            bgLocationInterval = setInterval(updateBackgroundLocation, 60000);
+          }
+        }
+        result.onchange = () => {
+          if (result.state === 'granted') {
+            updateBackgroundLocation();
+            if (!bgLocationInterval) {
+              bgLocationInterval = setInterval(updateBackgroundLocation, 60000);
+            }
+          } else {
+            cachedUserLocation = null;
+            rawUserLocation = null;
+            if (bgLocationInterval) {
+              clearInterval(bgLocationInterval);
+              bgLocationInterval = null;
+            }
+          }
+        };
+      }).catch(() => {});
+    }
+  }
+
+  initLocationTrackingIfGranted();
+
+  let activeLoaderToken = 0;
+  let isLoaderVisible = false;
+
+  function startCancellableLoader(showOverlay = true, pushHistory = true) {
+    activeLoaderToken += 1;
+    const token = activeLoaderToken;
+    if (showOverlay) {
+      isLoaderVisible = true;
+      showScreenLoader();
+      if (pushHistory && (!window.history.state || !window.history.state.inLoader)) {
+        window.history.pushState({ ...(window.history.state || {}), inLoader: true }, '', window.location.href);
+      }
+    }
+    return token;
+  }
+
+  function finishCancellableLoader(token) {
+    if (token !== activeLoaderToken) return false;
+    if (isLoaderVisible) {
+      isLoaderVisible = false;
+      hideScreenLoader();
+      if (window.history.state && window.history.state.inLoader) {
+        const cleanState = { ...window.history.state };
+        delete cleanState.inLoader;
+        window.history.replaceState(cleanState, '', window.location.href);
+      }
+    }
+    return true;
+  }
+
+  function cancelActiveLoaderOperation() {
+    activeLoaderToken += 1;
+    isLoaderVisible = false;
+    hideScreenLoader();
+    const locateBtn = document.querySelector('.leaflet-control-locate');
+    if (locateBtn) locateBtn.classList.remove('locating');
+  }
+
+  async function resolveStartLocation({ showLoader = false, alertOnOutside = false, token = null } = {}) {
+    const opToken = token !== null ? token : startCancellableLoader(false, false);
+
+    const revealLoader = () => {
+      if (opToken !== activeLoaderToken) return;
+      if (showLoader) {
+        isLoaderVisible = true;
+        showScreenLoader();
+        if (!window.history.state || !window.history.state.inLoader) {
+          window.history.pushState({ ...(window.history.state || {}), inLoader: true }, '', window.location.href);
+        }
+      }
+    };
+
+    if (!navigator.geolocation) {
+      return { coords: IIM_CENTRE, usedFallback: true, cancelled: opToken !== activeLoaderToken };
+    }
+
+    let permState = 'prompt';
+    if (navigator.permissions && navigator.permissions.query) {
+      try {
+        const status = await navigator.permissions.query({ name: 'geolocation' });
+        permState = status.state;
+      } catch (_) {
+        permState = 'prompt';
+      }
+    }
+
+    if (opToken !== activeLoaderToken) {
+      return { coords: IIM_CENTRE, usedFallback: true, cancelled: true };
+    }
+
+    if (permState === 'denied') {
+      cachedUserLocation = null;
+      return { coords: IIM_CENTRE, usedFallback: true, cancelled: false };
+    }
+
+    revealLoader();
+
+    return new Promise((resolve) => {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          if (opToken !== activeLoaderToken) {
+            resolve({ coords: IIM_CENTRE, usedFallback: true, cancelled: true });
+            return;
+          }
+          let uLat = position.coords.latitude;
+          let uLng = position.coords.longitude;
+          rawUserLocation = [uLat, uLng];
+
+          const distanceToCentre = getHaversineDistance(uLat, uLng, IIM_CENTRE[0], IIM_CENTRE[1]);
+          let outsideCampus = false;
+
+          if (distanceToCentre > 600) {
+            outsideCampus = true;
+            if (alertOnOutside) {
+              alert("You are outside the IIM Calcutta campus. Starting navigation from the Main Gate.");
+            }
+            uLat = IIM_MAIN_GATE[0];
+            uLng = IIM_MAIN_GATE[1];
+          }
+
+          cachedUserLocation = [uLat, uLng];
+          initLocationTrackingIfGranted();
+          resolve({ coords: [uLat, uLng], usedFallback: false, outsideCampus, cancelled: false });
+        },
+        (error) => {
+          if (opToken !== activeLoaderToken) {
+            resolve({ coords: IIM_CENTRE, usedFallback: true, cancelled: true });
+            return;
+          }
+          cachedUserLocation = null;
+          resolve({ coords: IIM_CENTRE, usedFallback: true, cancelled: false });
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: permState === 'granted' ? 15000 : 0
+        }
+      );
+    });
+  }
+
+  // CSV URL DATA SOURCES
+  const roomsCsvUrl = '/api/data?type=rooms';
+  const pathsCsvUrl  = '/api/data?type=paths';
+  const nearMeCsvUrl = '/api/data?type=nearme';
+  const tourCsvUrl   = '/api/data?type=tour';
+  
+
+  const campusBounds = [
+    [22.446408,88.297989],[22.44672,88.298177],[22.446737,88.29875],
+    [22.446909,88.299336],[22.446967,88.299775],[22.446993,88.300257],
+    [22.447063,88.300941],[22.447117,88.301416],[22.447179,88.302095],
+    [22.447211,88.302714],[22.4473,88.303609],[22.447362,88.304139],
+    [22.447431,88.305045],[22.447492,88.305993],[22.447649,88.307074],
+    [22.447698,88.307267],[22.446629,88.306943],[22.445947,88.306706],
+    [22.444929,88.306245],[22.444252,88.306069],[22.444258,88.305939],
+    [22.443622,88.305791],[22.4432,88.305695],[22.442823,88.305611],
+    [22.442481,88.305521],[22.442414,88.305515],[22.442423,88.305444],
+    [22.442293,88.305393],[22.441771,88.305218],[22.441566,88.305135],
+    [22.441333,88.304977],[22.440482,88.304709],[22.440769,88.303592],
+    [22.440989,88.302737],[22.441143,88.302244],[22.441202,88.301853],
+    [22.441413,88.301642],[22.441533,88.301364],[22.441744,88.300715],
+    [22.441873,88.300271],[22.441977,88.299904],[22.442164,88.299476],
+    [22.442927,88.29839],[22.443204,88.298032],[22.443863,88.297711],
+    [22.444221,88.297593],[22.444569,88.297481],[22.444654,88.297277],
+    [22.444764,88.297006],[22.445954,88.297687],[22.446408,88.297989]
+  ];
+
+  // --- LOCALSTORAGE SAVED LOCATIONS ENGINE ---
+  function getSavedLocations() {
+    try {
+      const raw = localStorage.getItem('joka_saved_locations');
+      return raw ? JSON.parse(raw) : [];
+    } catch(e) {
+      return [];
+    }
+  }
+
+  function isLocationSaved(id) {
+    const saved = getSavedLocations();
+    return saved.some(item => item.id === id);
+  }
+
+  function toggleSaveLocation(locObj) {
+    let saved = getSavedLocations();
+    const index = saved.findIndex(item => item.id === locObj.id);
+
+    if (index > -1) {
+      saved.splice(index, 1);
+    } else {
+      locObj.savedAt = Date.now();
+      saved.push(locObj);
+    }
+
+    localStorage.setItem('joka_saved_locations', JSON.stringify(saved));
+    
+    const btn = document.getElementById(`heartBtn_${locObj.id}`);
+    if (btn) {
+      btn.classList.toggle('saved', isLocationSaved(locObj.id));
+    }
+
+    renderSavedTabList();
+  }
+
+  function getCategorySvgIcon(category) {
+    const cat = (category || '').toLowerCase();
+    if (cat === 'place') {
+      return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg>`;
+    } else if (cat.includes('washroom')) {
+      return `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9 22h6V12H9v10zm3-19a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm-5 7h10c.55 0 1 .45 1 1v6h-2v6h-2v-6h-2v6H9v-6H7v-6c0-.55.45-1 1-1z"/></svg>`;
+    } else if (cat.includes('eateries') || cat.includes('canteen') || cat.includes('food')) {
+      return `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.55 3.89 3.54 4.26V22h2.92v-8.74C11.45 12.89 13 11.12 13 9V2h-2v7zm7-7v7h2V2h-2zm1 9.2c-1.66 0-3 1.34-3 3v8.8h6V15.2c0-1.66-1.34-3-3-3z"/></svg>`;
+    } else if (cat.includes('fest') || cat.includes('venue') || cat.includes('stage') || cat.includes('event')) {
+      return `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`;
+    } else if (cat.includes('parking')) {
+      return `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 3H6v18h4v-6h3c3.31 0 6-2.69 6-6s-2.69-6-6-6zm.2 8H10V7h3.2c1.1 0 2 .9 2 2s-.9 2-2 2z"/></svg>`;
+    } else if (cat.includes('golf') || cat.includes('cart')) {
+      return `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5h10v2H7v4h9.5l1.5 3.5V17h-1.2a2.5 2.5 0 0 1-4.6 0H8.8a2.5 2.5 0 0 1-4.6 0H3v-4l2-4V5zm1.5 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm8 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2zM7 7v4h7.2l-1-4H7z"/></svg>`;
+    } else if (cat.includes('sports') || cat.includes('facility')) {
+      return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10z"/><path d="M2 12h20"/></svg>`;
+    } else if (cat.includes('clickable') || cat.includes('iconic') || cat.includes('photo')) {
+      return `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="3.2"/><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>`;
+    } else if (cat.includes('meeting') || cat.includes('conference')) {
+      return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;
+    } else if (cat.includes('office')) {
+      return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`;
+    } else {
+      return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`;
+    }
+  }
+
+  function renderSavedTabList() {
+    const listContainer = document.getElementById('savedList');
+    if (!listContainer) return;
+
+    const saved = getSavedLocations();
+    if (saved.length === 0) {
+      listContainer.innerHTML = `<div class="saved-empty-msg">No saved locations yet.<br>Tap the heart ❤️ on any location popup to save it here!</div>`;
+      return;
+    }
+
+    listContainer.innerHTML = '';
+    saved.forEach(loc => {
+      const card = document.createElement('div');
+      card.className = 'saved-card';
+      const cleanFloor = stripHtml(loc.floor);
+      const subtitleText = stripHtml(loc.subtext) || (loc.building ? `${loc.building}${cleanFloor ? ` • ${cleanFloor}` : ''}` : cleanFloor || 'Campus Location');
+
+      card.innerHTML = `
+        <div class="saved-card-icon">
+          ${getCategorySvgIcon(loc.category)}
+        </div>
+        <div class="saved-card-info">
+          <h3 class="saved-card-title">${stripHtml(loc.name)}</h3>
+          <p class="saved-card-subtitle">${subtitleText}</p>
+        </div>
+        <div class="saved-card-arrow">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </div>
+      `;
+
+      card.addEventListener('click', () => {
+        switchTab('home');
+        
+        if (loc.type === 'ROOM') {
+          const searchInput = document.getElementById('search');
+          if (searchInput) searchInput.value = stripHtml(loc.name);
+          
+          const target = allRooms.find(r => (r.Room_ID || r.Room_Number || r.Room_Name) === loc.id);
+          performSearch(false, target || null);
+        } else {
+          clearMarkers();
+          const poiIcon = createCustomPoiMarker(loc.category);
+          const marker = L.marker([loc.lat, loc.lng], { icon: poiIcon, interactive: true }).addTo(map);
+          activeMarkers.push(marker);
+
+          const isSaved = isLocationSaved(loc.id);
+
+          const safeDetailsForAttr = escapeJsAttr(loc.details);
+          const safeNameForAttr = escapeJsAttr(loc.name);
+          const safeFloorForAttr = escapeJsAttr(loc.floor);
+          
+          const popupContent = `
+            <div>
+              <div class="popup-header">
+                <span class="badge-location"><span class="badge-dot"></span> ${loc.category}</span>
+              </div>
+              
+              <h2 class="popup-title">${loc.name}</h2>
+              <div class="popup-subtitle">${loc.floor} ${loc.details ? `• ${loc.details}` : ''}</div>
+          
+              <div class="popup-actions">
+                <a href="javascript:void(0)" onclick="getDirections(${loc.lat}, ${loc.lng}, '${safeNameForAttr}', 'Saved')" class="btn-open-maps">
+                  Directions
+                </a>
+                
+                <button id="heartBtn_${loc.id}" class="btn-square btn-heart ${isSaved ? 'saved' : ''}" onclick="toggleSaveLocation({id:'${loc.id}', type:'NEAR_ME', name:'${safeNameForAttr}', category:'${loc.category}', floor:'${safeFloorForAttr}', details:'${safeDetailsForAttr}', lat:${loc.lat}, lng:${loc.lng}})" title="Save Location">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                  </svg>
+                </button>
+          
+                <button class="btn-square" onclick="copyRoomUrl(this, '${loc.id}')" title="Share Link">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="18" cy="5" r="3"></circle>
+                    <circle cx="6" cy="12" r="3"></circle>
+                    <circle cx="18" cy="19" r="3"></circle>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+
+          marker.bindPopup(popupContent, { autoPan: false });
+          map.flyTo([loc.lat, loc.lng], 20, { animate: true, duration: 1 });
+          setTimeout(() => marker.openPopup(), 1000);
+        }
+      });
+
+      listContainer.appendChild(card);
+    });
+  }
+
+  // --- CAMPUS TOUR DATA ENGINE ---
+  let allTourItems = [];
+  let currentTourStops = [];
+  let currentTourIndex = 0;
+  let isTourActive = false;
+  let activeTourTracker = null;
+
+  function finalizeTourAnalytics(status) {
+    if (!activeTourTracker) return;
+    const endTimeStr = formatCurrentISTTime();
+    const durationSec = Math.max(1, Math.round((Date.now() - activeTourTracker.startMs) / 1000));
+    const stepLabel = `${activeTourTracker.furthestStep}/${activeTourTracker.totalSteps}`;
+
+    const meta = `Status: ${status} | Step: ${stepLabel} | Start: ${activeTourTracker.startTime} | End: ${endTimeStr} | Duration: ${durationSec}s`;
+    logBehaviorEvent('TOUR_ENDED', activeTourTracker.category, meta, 'Tour', true);
+    activeTourTracker = null;
+  }
+
+  const tourImages = [
+    'images/campus.jpg',
+    'images/acad_block.jpg',
+    'images/hostel.jpg',
+    'images/iimc_logo.jpg'
+  ];
+
+  Papa.parse(tourCsvUrl, {
+    download: true,
+    header: true,
+    skipEmptyLines: true,
+    complete: function(results) {
+      allTourItems = results.data;
+      isTourLoaded = true;
+      renderTourSelectionButtons();
+      checkInitialDataReady();
+    },
+    error: function(err) {
+      console.error('Error loading Tour sheet:', err);
+      isTourLoaded = true;
+      checkInitialDataReady();
+    }
+  });
+
+  function createTourRedMarker(buildingName) {
+    const html = `
+      <div class="tour-red-marker">
+        <div class="tour-marker-pin-wrapper">
+          <svg class="tour-marker-pin" viewBox="0 0 24 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 0C5.37258 0 0 5.37258 0 12C0 21 12 32 12 32C12 32 24 21 24 12C24 5.37258 18.6274 0 12 0Z" fill="#ef4444"/>
+            <circle cx="12" cy="11" r="5" fill="white"/>
+          </svg>
+        </div>
+        <div class="tour-marker-badge">${buildingName}</div>
+      </div>
+    `;
+
+    return L.divIcon({
+      className: 'custom-poi-icon',
+      html: html,
+      iconSize: [200, 32],
+      iconAnchor: [12, 32]
+    });
+  }
+
+  function renderTourSelectionButtons() {
+    const grid = document.getElementById('tourCategoryGrid');
+    if (!grid || allTourItems.length === 0) return;
+
+    const categories = [...new Set(allTourItems.map(item => item.Category ? item.Category.trim() : '').filter(Boolean))];
+    if (categories.length === 0) {
+      grid.innerHTML = `<div class="saved-empty-msg">No tours available right now.</div>`;
+      return;
+    }
+
+    grid.innerHTML = '';
+    categories.forEach((catName, index) => {
+      const stops = allTourItems.filter(i => (i.Category || '').trim() === catName);
+      const thumbSrc = tourImages[index % tourImages.length];
+
+      const card = document.createElement('div');
+      card.className = 'tour-select-card';
+      card.innerHTML = `
+        <img src="${thumbSrc}" alt="${catName}" class="tour-card-thumb" onerror="this.onerror=null; this.src='compass_icon.png';" />
+        <div class="tour-card-info">
+          <h3 class="tour-card-title">${catName}</h3>
+          <p class="tour-card-sub">📍 ${stops.length} Stops & Highlights</p>
+        </div>
+      `;
+
+      card.addEventListener('click', () => {
+        startGuidedTour(catName);
+      });
+
+      grid.appendChild(card);
+    });
+  }
+
+  function startGuidedTour(categoryName) {
+    currentTourStops = allTourItems
+      .filter(i => (i.Category || '').trim() === categoryName)
+      .sort((a, b) => parseInt(a.Sno || 0) - parseInt(b.Sno || 0));
+
+    if (currentTourStops.length === 0) return;
+
+    currentTourIndex = 0;
+    isTourActive = true;
+    activeTourTracker = {
+      category: categoryName,
+      totalSteps: currentTourStops.length,
+      furthestStep: 1,
+      startMs: Date.now(),
+      startTime: formatCurrentISTTime()
+    };
+
+    window.history.pushState({ inActiveTour: true }, '', window.location.href);
+
+    document.getElementById('bottomNav').classList.add('tour-hidden');
+    document.getElementById('nearMeBar').style.display = 'none';
+    closeRouteNavigation(true);
+
+    const controls = document.getElementById('controls');
+    controls.style.display = 'block';
+    controls.classList.add('tour-minimized');
+
+    const panelTour = document.getElementById('panelTour');
+    if (panelTour) panelTour.classList.remove('active');
+
+    document.getElementById('tourFloatingModal').style.display = 'flex';
+    renderCurrentTourStop();
+  }
+
+  function renderCurrentTourStop() {
+    const tourImgEl = document.getElementById('tourModalImg');
+    const textGroup = document.querySelector('.tour-modal-text-group');
+
+    if (currentTourIndex >= currentTourStops.length) {
+      if (activeTourTracker) {
+        activeTourTracker.furthestStep = activeTourTracker.totalSteps;
+        finalizeTourAnalytics('Completed');
+      }
+      document.getElementById('tourStepBadge').innerText = "Thank You!";
+      document.getElementById('tourModalTitle').innerText = "🎉 Hope you enjoyed the tour!";
+      document.getElementById('tourModalDesc').innerHTML = `
+        <button class="btn-confirm-location" style="margin-top:6px; background:#2563eb;" onclick="exitCampusTour()">Return to Tour Menu</button>
+      `;
+      if (tourImgEl) tourImgEl.style.display = 'none';
+      if (textGroup) textGroup.style.paddingLeft = '16px';
+
+      const prevBtn = document.getElementById('btnTourPrev');
+      const nextBtn = document.getElementById('btnTourNext');
+      if (prevBtn) prevBtn.style.display = 'none';
+      if (nextBtn) nextBtn.style.display = 'none';
+      return;
+    }
+
+    const prevBtn = document.getElementById('btnTourPrev');
+    const nextBtn = document.getElementById('btnTourNext');
+    if (prevBtn) prevBtn.style.display = 'flex';
+    if (nextBtn) nextBtn.style.display = 'flex';
+
+    if (activeTourTracker) {
+      activeTourTracker.furthestStep = Math.max(activeTourTracker.furthestStep, currentTourIndex + 1);
+    }
+
+    const stop = currentTourStops[currentTourIndex];
+    const bName = stop['Building Name'] || stop.BuildingName || stop.Loc_ID;
+    
+    document.getElementById('tourStepBadge').innerText = `${currentTourIndex + 1}/${currentTourStops.length}`;
+    document.getElementById('tourModalTitle').innerText = bName;
+    document.getElementById('tourModalDesc').innerText = stop.Details || 'Campus location highlight.';
+
+    const imgSrc = stop.Loc_images || stop['Loc_images'] || stop.Loc_image || stop['Loc_image'];
+    if (imgSrc && imgSrc.trim() !== '') {
+      tourImgEl.src = imgSrc.trim();
+      tourImgEl.style.display = 'block';
+      if (textGroup) textGroup.style.paddingLeft = '14px';
+    } else {
+      tourImgEl.style.display = 'none';
+      if (textGroup) textGroup.style.paddingLeft = '48px';
+    }
+
+    if (prevBtn) prevBtn.disabled = (currentTourIndex === 0);
+    if (nextBtn) nextBtn.disabled = false;
+
+    clearMarkers();
+    const lat = parseFloat(stop.Latitude);
+    const lng = parseFloat(stop.Longitude);
+
+    if (!isNaN(lat) && !isNaN(lng)) {
+      const redMarkerIcon = createTourRedMarker(bName);
+      const marker = L.marker([lat, lng], { icon: redMarkerIcon, interactive: true }).addTo(map);
+      activeMarkers.push(marker);
+
+      map.flyTo([lat, lng], 19, { animate: true, duration: 1 });
+    }
+  }
+
+  function navigateTourStep(direction) {
+    if (!isTourActive) return;
+    currentTourIndex = Math.max(0, currentTourIndex + direction);
+    renderCurrentTourStop();
+  }
+
+  function exitCampusTour() {
+    if (activeTourTracker) {
+      finalizeTourAnalytics('Dropped Off');
+    }
+    isTourActive = false;
+    document.getElementById('tourFloatingModal').style.display = 'none';
+    
+    const controls = document.getElementById('controls');
+    controls.classList.remove('tour-minimized');
+
+    document.getElementById('bottomNav').classList.remove('tour-hidden');
+
+    clearMarkers();
+    switchTab('tour');
+  }
+
+  // --- 5-TAB ROUTING & STATE ENGINE ---
+  function switchTab(tabName, pushToHistory = true) {
+    if (isTourActive) return;
+
+    const tabs = ['home', 'nearme', 'tour', 'saved', 'about'];
+    if (!tabs.includes(tabName)) tabName = 'home';
+
+    // Cancel any in-flight loader or async GPS resolution from the previous tab
+    cancelActiveLoaderOperation();
+
+    // Always exit active navigation when switching tabs
+    if (isNavigationActive) {
+      closeRouteNavigation(true, tabName);
+    }
+
+    tabs.forEach(t => {
+      const tabBtn = document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+      if (tabBtn) tabBtn.classList.toggle('active', t === tabName);
+    });
+
+    const controls = document.getElementById('controls');
+    const nearMeBar = document.getElementById('nearMeBar');
+
+    const wasOnHome = document.getElementById('tabHome')?.classList.contains('active');
+
+    if (controls) { 
+      controls.style.display = (tabName === 'home') ? 'block' : 'none';
+      if (tabName === 'home') {
+        document.getElementById('search').value = '';
+        hideSuggestions();
+        hideBuildingDropdown();
+      }
+    }
+    if (nearMeBar) {
+      nearMeBar.style.display = (tabName === 'nearme') ? 'flex' : 'none';
+    }
+
+    if (pushToHistory) {
+      const targetPath = (tabName === 'home') ? '/' : `/${tabName}`;
+      const currentFullUrl = window.location.pathname + window.location.search;
+      if (currentFullUrl !== targetPath) {
+        window.history.pushState({ tab: tabName }, '', targetPath);
+      } else if (window.history.state && (window.history.state.inLoader || window.history.state.inNavigation)) {
+        window.history.replaceState({ tab: tabName }, '', targetPath);
+      }
+    }
+
+    const hasRoomQuery = new URLSearchParams(window.location.search).has('room');
+    if (tabName !== 'nearme') {
+      clearMarkers(tabName);
+      if (userLocationMarker) {
+        map.removeLayer(userLocationMarker);
+        userLocationMarker = null;
+      }
+    }
+
+    if (tabName === 'home' && pushToHistory && !hasRoomQuery && wasOnHome) {
+      map.flyTo([22.44645, 88.30245], 19, { animate: true, duration: 1.2 });
+    }
+
+    const panelTour = document.getElementById('panelTour');
+    const panelSaved = document.getElementById('panelSaved');
+    const panelAbout = document.getElementById('panelAbout');
+
+    if (panelTour) {
+      panelTour.classList.toggle('active', tabName === 'tour');
+      if (tabName === 'tour') renderTourSelectionButtons();
+    }
+    if (panelSaved) {
+      panelSaved.classList.toggle('active', tabName === 'saved');
+      if (tabName === 'saved') renderSavedTabList();
+    }
+    if (panelAbout) {
+      panelAbout.classList.toggle('active', tabName === 'about');
+    }
+
+    if (tabName === 'nearme') {
+      if (!isNearMeLoaded) {
+        window.nearMeLoadToken = startCancellableLoader(true, pushToHistory);
+      } else if (!hasRoomQuery && activeNearMeCategory) {
+        filterNearMe(activeNearMeCategory, true);
+      }
+    } else if (!isNearMeLoaded && isRoomsLoaded && isPathsLoaded) {
+      cancelActiveLoaderOperation();
+    }
+
+    trackEvent(`tab_switched_${tabName}`);
+  }
+
+  function initTabFromUrl() {
+    const path = window.location.pathname.replace('/', '').toLowerCase();
+    if (['nearme', 'tour', 'saved', 'about'].includes(path)) {
+      switchTab(path, false);
+    } else {
+      switchTab('home', false);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initTabFromUrl();
+  });
+
+  const loadingQuotes = [
+    `Sip your mocha,
+Walk through Joka ☕`,
+    `Hope you find Monty on your way 🐉`,
+    `We leave no one behind,
+so let the path be aligned 🧭`,
+    `All talk leads to Globe 🌏`,
+    `OAB without NAB,
+is just AB 🫨`,
+    `Walking is tiring?,
+imagine LVH folks 🤣`,
+    `Mohan Da Fan Club
+ASSEMBLE!!`
+  ];
+
+  let deferredPrompt;
+  const installToast = document.getElementById('installToast');
+  const installBtn = document.getElementById('installBtn');
+  const closeInstallToast = document.getElementById('closeInstallToast');
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    setTimeout(() => {
+      if (installToast) installToast.classList.add('show');
+    }, 3000);
+  });
+  if (installBtn) {
+    installBtn.addEventListener('click', async () => {
+      trackEvent('install_button_clicked');
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          console.log('User accepted the install prompt');
+        }
+        deferredPrompt = null;
+      }
+      installToast.classList.remove('show');
+    });
+  }
+  if (closeInstallToast) {
+    closeInstallToast.addEventListener('click', () => {
+      installToast.classList.remove('show');
+    });
+  }
+  window.addEventListener('appinstalled', () => {
+    trackEvent('pwa_installed');
+    logCustomAnalytics('PWA_INSTALLED');
+  });
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+    trackEvent('app_opened_as_pwa');
+  }
+
+  // MAP INITIALIZATION
+  const canvasRenderer = L.canvas({ padding: 0.5 });
+
+  const map = L.map('map', { 
+    zoomControl: false, 
+    preferCanvas: true,
+    renderer: canvasRenderer,
+    rotate: true,
+    touchRotate: false,
+    rotateControl: false
+  }).setView([22.444948, 88.302142], 18);
+
+  const campusBorderLayer = L.polygon(campusBounds, {
+    color: '#ffffff',       
+    weight: 1.5,             
+    opacity: 0.7,        
+    fillOpacity: 0,    
+    interactive: false,
+    renderer: canvasRenderer
+  }).addTo(map);
+
+  const zoomControl = L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+  const iconCrosshairSVG = `
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+      <circle cx="12" cy="12" r="7.5"></circle>
+    </svg>
+  `;
+
+  const iconCompassSVG = `
+    <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="12 2 19 21 12 17 5 21 12 2"></polygon>
+    </svg>
+  `;
+
+  let isMapCentered = false;
+  let isCompassActive = false;
+  let deviceOrientationHandler = null;
+
+  function updateLocateButtonIcon(btn, state) {
+    if (!btn) return;
+    if (state === 'crosshair') {
+      btn.innerHTML = iconCrosshairSVG;
+      btn.classList.remove('compass-mode');
+      btn.title = "Center on your current location";
+    } else if (state === 'compass') {
+      btn.innerHTML = iconCompassSVG;
+      btn.classList.add('compass-mode');
+      btn.title = "Toggle compass heading mode";
+    }
+  }
+
+  const LocateControl = L.Control.extend({
+    options: { position: 'bottomright' },
+    onAdd: function() {
+      const container = L.DomUtil.create('div', 'leaflet-bar leaflet-control-locate-container');
+      const btn = L.DomUtil.create('a', 'leaflet-control-locate', container);
+      btn.href = '#';
+      btn.title = 'Show your current location';
+      btn.role = 'button';
+      btn.innerHTML = iconCrosshairSVG;
+
+      L.DomEvent.disableClickPropagation(btn);
+      L.DomEvent.on(btn, 'click', function(e) {
+        L.DomEvent.stop(e);
+        handleLocateButtonClick(btn);
+      });
+
+      return container;
+    }
+  });
+
+  map.addControl(new LocateControl());
+
+  map.on('movestart', function(e) {
+    if (e.hard) return;
+    if (isMapCentered || isCompassActive) {
+      isMapCentered = false;
+      disableCompassHeading();
+      const btn = document.querySelector('.leaflet-control-locate');
+      updateLocateButtonIcon(btn, 'crosshair');
+    }
+  });
+
+  function handleLocateButtonClick(btnElement) {
+    if (!isMapCentered) {
+      triggerCurrentLocation(btnElement);
+      return;
+    }
+
+    if (!isCompassActive) {
+      enableCompassHeading(btnElement);
+    } else {
+      disableCompassHeading();
+      if (map.setBearing) map.setBearing(0);
+      updateLocateButtonIcon(btnElement, 'compass');
+      const svg = btnElement.querySelector('svg');
+      if (svg) svg.style.transform = 'rotate(0deg)';
+    }
+  }
+
+  function enableCompassHeading(btnElement) {
+    const startOrientation = () => {
+      isCompassActive = true;
+      if (btnElement) btnElement.classList.add('compass-mode');
+
+      deviceOrientationHandler = (event) => {
+        let heading = null;
+        if (event.webkitCompassHeading) {
+          heading = event.webkitCompassHeading;
+        } else if (event.alpha !== null) {
+          heading = 360 - event.alpha;
+        }
+
+        if (heading !== null && isCompassActive) {
+          if (map.setBearing) {
+            map.setBearing(-heading);
+          }
+          const svg = btnElement ? btnElement.querySelector('svg') : null;
+          if (svg) svg.style.transform = `rotate(${heading}deg)`;
+        }
+      };
+
+      window.addEventListener('deviceorientationabsolute', deviceOrientationHandler, true);
+      window.addEventListener('deviceorientation', deviceOrientationHandler, true);
+    };
+
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      DeviceOrientationEvent.requestPermission()
+        .then(response => {
+          if (response === 'granted') startOrientation();
+          else alert("Orientation permission denied.");
+        })
+        .catch(console.error);
+    } else {
+      startOrientation();
+    }
+  }
+
+  function disableCompassHeading() {
+    isCompassActive = false;
+    if (deviceOrientationHandler) {
+      window.removeEventListener('deviceorientationabsolute', deviceOrientationHandler, true);
+      window.removeEventListener('deviceorientation', deviceOrientationHandler, true);
+      deviceOrientationHandler = null;
+    }
+  }
+
+  function triggerCurrentLocation(btnElement) {
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported by your browser.");
+      return;
+    }
+
+    if (btnElement) btnElement.classList.add('locating');
+    const opToken = startCancellableLoader(Boolean(activeDestination), Boolean(activeDestination));
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        if (opToken !== activeLoaderToken) return;
+        if (btnElement) btnElement.classList.remove('locating');
+        let uLat = pos.coords.latitude;
+        let uLng = pos.coords.longitude;
+        rawUserLocation = [uLat, uLng];
+
+        const distanceToCentre = getHaversineDistance(uLat, uLng, IIM_CENTRE[0], IIM_CENTRE[1]);
+        if (distanceToCentre > 600) {
+          uLat = IIM_MAIN_GATE[0];
+          uLng = IIM_MAIN_GATE[1];
+        }
+
+        cachedUserLocation = [uLat, uLng];
+        initLocationTrackingIfGranted();
+
+        if (userLocationMarker) map.removeLayer(userLocationMarker);
+
+        if (activeDestination) {
+          navSource = { lat: uLat, lng: uLng, name: 'Your location', isCurrentLocation: true };
+          syncDirectionsInputsUI();
+          calculateAndDrawRoute([uLat, uLng], [activeDestination.lat, activeDestination.lng], activeDestination.name, opToken);
+        } else {
+          userLocationMarker = L.marker([uLat, uLng], {
+            icon: L.divIcon({
+              className: 'user-dot',
+              html: `<div style="background:#2563eb; width:16px; height:16px; border-radius:50%; border:3px solid white; box-shadow:0 0 10px rgba(0,0,0,0.3);"></div>`
+            })
+          }).addTo(map);
+
+          map.flyTo([uLat, uLng], 19, { animate: true, duration: 1 });
+        }
+
+        isMapCentered = true;
+        updateLocateButtonIcon(btnElement, 'compass');
+
+        trackEvent('current_location_button_clicked');
+      },
+      (err) => {
+        if (opToken !== activeLoaderToken) return;
+        if (btnElement) btnElement.classList.remove('locating');
+        finishCancellableLoader(opToken);
+        alert("Could not fetch your location. Please check location permissions.");
+      },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+    );
+  }
+
+  const tileOptions = {
+    maxZoom: 21,
+    subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+    attribution: '&copy; Google Maps',
+    keepBuffer: 10,
+    updateWhenIdle: false,
+    updateWhenZooming: true
+  };
+
+  const googleSat = L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', tileOptions);
+  googleSat.addTo(map);
+
+  function preloadCampusTiles() {
+    const centerLat = 22.444948;
+    const centerLng = 88.302142;
+    const subdomains = ['mt0', 'mt1', 'mt2', 'mt3'];
+
+    const latDelta = 600 / 111000;
+    const lngDelta = 600 / (111000 * Math.cos(centerLat * Math.PI / 180));
+
+    const minLat = centerLat - latDelta;
+    const maxLat = centerLat + latDelta;
+    const minLng = centerLng - lngDelta;
+    const maxLng = centerLng + lngDelta;
+
+    const zooms = [17, 18, 19, 20];
+
+    zooms.forEach(z => {
+      const minX = Math.floor((minLng + 180) / 360 * Math.pow(2, z));
+      const maxX = Math.floor((maxLng + 180) / 360 * Math.pow(2, z));
+      
+      const minTileY = Math.floor((1 - Math.log(Math.tan(maxLat * Math.PI / 180) + 1 / Math.cos(maxLat * Math.PI / 180)) / Math.PI) / 2 * Math.pow(2, z));
+      const maxTileY = Math.floor((1 - Math.log(Math.tan(minLat * Math.PI / 180) + 1 / Math.cos(minLat * Math.PI / 180)) / Math.PI) / 2 * Math.pow(2, z));
+
+      for (let x = minX; x <= maxX; x++) {
+        for (let y = minTileY; y <= maxTileY; y++) {
+          const sub = subdomains[(x + y) % subdomains.length];
+          const img1 = new Image();
+          img1.src = `https://${sub}.google.com/vt/lyrs=s&x=${x}&y=${y}&z=${z}`;
+        }
+      }
+    });
+  }
+
+  preloadCampusTiles();
+
+  const NEAR_ME_CATEGORIES = [
+    '🍔 Eateries',
+    '🚻 Washrooms',    
+    '🏪 Stores',
+    '📸 Iconic Spots',
+    '🅿️ Parking',
+    '🚌 Golf Carts',
+  ];
+
+  let allRooms = [];
+  let isRoomsLoaded = false;
+  let isPathsLoaded = false;
+  let initialLoadToken = null;
+  let placeLabelMarkers = [];
+  let allNearMeItems = [];
+  let isNearMeLoaded = false;
+  let activeNearMeCategory = NEAR_ME_CATEGORIES[0];
+  let activeMarkers = [];
+  
+  // DUAL-GRAPH ROUTING ENGINE STATE (WALKWAY vs ROAD)
+  let walkGraph = {};
+  let mixedGraph = {};
+  let walkwaySegments = [];
+  let roadSegments = [];
+  let allPathSegments = [];
+  let currentRouteLayer = null;
+  let userLocationMarker = null;
+  let destinationRouteMarker = null;
+  let activeDestination = null;
+
+  // TOP NAVIGATION ISLAND STATE
+  let isNavigationActive = false;
+  let navSource = null; // { lat, lng, name, isCurrentLocation }
+  let activeDirSearchField = null; // 'source' | 'dest'
+  let manualPickerTarget = 'source'; // 'source' | 'dest'
+
+  let calculatedRoutes = {
+    walk: null,
+    road: null
+  };
+  let currentTravelMode = 'walk';
+
+  const IIM_MAIN_GATE = [22.444902, 88.297164]; 
+  const IIM_CENTRE = [22.444948, 88.302142]; 
+
+  // --- CUSTOM "PLACE" BUILDING LABELS ENGINE ---
+  // Zoom >= 17: constant full size (scale = 1)
+  // Zoom 16 to 17: dynamically scales with map zoom (2^(zoom - 17 )) so labels shrink proportionally & never collide
+  // Zoom < 16: hidden
+  function updatePlaceLabelsStyle() {
+    const zoom = map.getZoom();
+    const bearing = typeof map.getBearing === 'function' ? map.getBearing() : 0;
+    const isVisible = zoom >= 17;
+    const scale = zoom >= 18 ? 1 : Math.pow(2, zoom - 18);
+
+    document.querySelectorAll('.place-label-text').forEach(el => {
+      el.style.opacity = isVisible ? '0.8' : '0';
+      el.style.pointerEvents = isVisible ? 'auto' : 'none';
+      el.style.transform = `translate(-50%, -50%) rotate(${bearing}deg) scale(${scale})`;
+    });
+  }
+
+  map.on('zoom zoomend rotate viewreset zoomanim', () => updatePlaceLabelsStyle());
+
+  function renderPlaceLabels() {
+    placeLabelMarkers.forEach(m => map.removeLayer(m));
+    placeLabelMarkers = [];
+
+    const placeRows = allRooms.filter(r => isPlaceCategory(r));
+    placeRows.forEach(place => {
+      const lat = parseFloat(place.Latitude);
+      const lng = parseFloat(place.Longitude);
+      const labelTitle = (place.Room_Name || place.Room_Number || place.Room_ID || '').trim();
+
+      if (!isNaN(lat) && !isNaN(lng) && labelTitle) {
+        const labelIcon = L.divIcon({
+          className: 'place-label-marker',
+          html: `<div class="place-label-text">${labelTitle}</div>`,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0]
+        });
+
+        const marker = L.marker([lat, lng], {
+          icon: labelIcon,
+          interactive: true,
+          zIndexOffset: -500
+        });
+
+        marker.on('click', (e) => {
+          L.DomEvent.stopPropagation(e);
+          if (isTourActive) return;
+          switchTab('home');
+          openLocationMarkerAndPopup(place, false);
+        });
+
+        marker.addTo(map);
+        placeLabelMarkers.push(marker);
+      }
+    });
+
+    updatePlaceLabelsStyle();
+  }
+
+  let isTourLoaded = false;
+  let splashDismissed = false;
+
+  function dismissStartupSplash() {
+    if (splashDismissed) return;
+    splashDismissed = true;
+    const splash = document.getElementById('startupSplash');
+    if (!splash) return;
+    splash.classList.add('hidden');
+    setTimeout(() => splash.remove(), 500);
+  }
+
+  let hasHandledInitialUrlParam = false;
+
+  function checkInitialDataReady() {
+    if (isRoomsLoaded && isPathsLoaded && isNearMeLoaded && isTourLoaded) {
+      if (!hasHandledInitialUrlParam) {
+        hasHandledInitialUrlParam = true;
+        checkUrlSearchParam();
+      }
+      requestAnimationFrame(() => dismissStartupSplash());
+    }
+  }
+
+  // Safety fallback so completely offline networks never trap the user forever
+  setTimeout(() => {
+    if (!hasHandledInitialUrlParam && (isRoomsLoaded || isNearMeLoaded)) {
+      hasHandledInitialUrlParam = true;
+      checkUrlSearchParam(true);
+    }
+    dismissStartupSplash();
+  }, 20000);
+
+  Papa.parse(roomsCsvUrl, {
+    download: true,
+    header: true,
+    skipEmptyLines: true,
+    complete: function(results) {
+      allRooms = results.data;
+      isRoomsLoaded = true;
+      populateBuildingDropdown();
+      renderPlaceLabels();
+      checkInitialDataReady();
+    },
+    error: function(err) {
+      console.error('Error loading Rooms sheet:', err);
+      isRoomsLoaded = true;
+      checkInitialDataReady();
+    }
+  });
+
+  function renderNearMePills() {
+    const grid = document.getElementById('nearMePillsGrid');
+    if (!grid) return;
+
+    grid.innerHTML = '';
+    NEAR_ME_CATEGORIES.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.className = `nearme-pill ${cat === activeNearMeCategory ? 'active' : ''}`;
+      btn.dataset.category = cat;
+      btn.textContent = cat;
+      btn.onclick = () => filterNearMe(cat);
+      grid.appendChild(btn);
+    });
+  }
+
+  renderNearMePills();
+
+  function showScreenLoader() {
+    const loader = document.getElementById('routeLoader');
+    const loaderText = document.getElementById('loaderText');
+    if (loader && loaderText) {
+      loaderText.innerText = loadingQuotes[Math.floor(Math.random() * loadingQuotes.length)];
+      loader.style.display = 'flex';
+    }
+  }
+
+  function hideScreenLoader() {
+    const loader = document.getElementById('routeLoader');
+    if (loader) loader.style.display = 'none';
+  }
+
+  Papa.parse(nearMeCsvUrl, {
+    download: true,
+    header: true,
+    skipEmptyLines: true,
+    complete: function(results) {
+      allNearMeItems = results.data;
+      isNearMeLoaded = true;
+      checkInitialDataReady();
+
+      const nearMeBar = document.getElementById('nearMeBar');
+      const urlParams = new URLSearchParams(window.location.search);
+      const roomParam = urlParams.get('room');
+      if (nearMeBar && nearMeBar.style.display === 'flex') {
+        if (!window.nearMeLoadToken || finishCancellableLoader(window.nearMeLoadToken)) {
+          if (!roomParam && activeNearMeCategory) {
+            filterNearMe(activeNearMeCategory, true);
+          }
+        }
+      }
+    },
+    error: function(err) {
+      console.error('Error loading Near Me sheet:', err);
+      isNearMeLoaded = true;
+      checkInitialDataReady();
+      hideScreenLoader();
+    }
+  });
+
+  // PARSE PATHWAYS SHEET (Path_Type: 'walkway' | 'road')
+  Papa.parse(pathsCsvUrl, {
+    download: true,
+    header: true,
+    skipEmptyLines: true,
+    complete: function(results) {
+      walkGraph = {};
+      mixedGraph = {};
+      walkwaySegments = [];
+      roadSegments = [];
+      allPathSegments = [];
+
+      const roadVertices = new Map();
+      const walkVertices = new Map();
+      const WALK_PENALTY_IN_ROAD_MODE = 50.0;
+
+      results.data.forEach(row => {
+        if (!row.Coordinates_JSON) return;
+        try {
+          const coords = JSON.parse(row.Coordinates_JSON);
+          const rawType = (row.Path_Type || row['Path_Type'] || 'walkway').trim().toLowerCase();
+          const pathType = (rawType === 'road') ? 'road' : 'walkway';
+
+          for (let i = 0; i < coords.length - 1; i++) {
+            const p1 = coords[i];
+            const p2 = coords[i + 1];
+
+            const key1 = p1[0] + "," + p1[1];
+            const key2 = p2[0] + "," + p2[1];
+            const dist = getHaversineDistance(p1[0], p1[1], p2[0], p2[1]);
+
+            if (!mixedGraph[key1]) mixedGraph[key1] = [];
+            if (!mixedGraph[key2]) mixedGraph[key2] = [];
+
+            const weightedCost = (pathType === 'road') ? dist : dist * WALK_PENALTY_IN_ROAD_MODE;
+            mixedGraph[key1].push({ node: key2, cost: weightedCost, dist: dist, type: pathType });
+            mixedGraph[key2].push({ node: key1, cost: weightedCost, dist: dist, type: pathType });
+
+            const segObj = { A: p1, B: p2, keyA: key1, keyB: key2, type: pathType };
+            allPathSegments.push(segObj);
+
+            if (pathType === 'walkway') {
+              if (!walkGraph[key1]) walkGraph[key1] = [];
+              if (!walkGraph[key2]) walkGraph[key2] = [];
+              walkGraph[key1].push({ node: key2, cost: dist, dist: dist, type: 'walkway' });
+              walkGraph[key2].push({ node: key1, cost: dist, dist: dist, type: 'walkway' });
+
+              walkwaySegments.push(segObj);
+              walkVertices.set(key1, p1);
+              walkVertices.set(key2, p2);
+            } else {
+              roadSegments.push(segObj);
+              roadVertices.set(key1, p1);
+              roadVertices.set(key2, p2);
+            }
+          }
+        } catch (e) {
+          console.error("Error parsing path JSON", e);
+        }
+      });
+
+      // Auto-bridge road & walkway vertices within 6 meters so vehicle mode transitions smoothly into hostels/buildings
+      roadVertices.forEach((rPt, rKey) => {
+        walkVertices.forEach((wPt, wKey) => {
+          if (rKey === wKey) return;
+          const d = getHaversineDistance(rPt[0], rPt[1], wPt[0], wPt[1]);
+          if (d <= 6) {
+            if (!mixedGraph[rKey]) mixedGraph[rKey] = [];
+            if (!mixedGraph[wKey]) mixedGraph[wKey] = [];
+            mixedGraph[rKey].push({ node: wKey, cost: d * WALK_PENALTY_IN_ROAD_MODE, dist: d, type: 'walkway' });
+            mixedGraph[wKey].push({ node: rKey, cost: d * WALK_PENALTY_IN_ROAD_MODE, dist: d, type: 'walkway' });
+          }
+        });
+      });
+
+      // Also bridge walkway vertices that touch the middle of a road segment (within 6m)
+      walkVertices.forEach((wPt, wKey) => {
+        roadSegments.forEach(rSeg => {
+          const snap = snapPointToSegment(wPt, rSeg.A, rSeg.B);
+          if (snap.dist <= 6 && snap.u > 0.01 && snap.u < 0.99) {
+            const bridgeKey = snap.point[0] + "," + snap.point[1];
+            if (!mixedGraph[bridgeKey]) mixedGraph[bridgeKey] = [];
+            if (!mixedGraph[wKey]) mixedGraph[wKey] = [];
+
+            const dA = getHaversineDistance(snap.point[0], snap.point[1], rSeg.A[0], rSeg.A[1]);
+            const dB = getHaversineDistance(snap.point[0], snap.point[1], rSeg.B[0], rSeg.B[1]);
+
+            mixedGraph[bridgeKey].push(
+              { node: rSeg.keyA, cost: dA, dist: dA, type: 'road' },
+              { node: rSeg.keyB, cost: dB, dist: dB, type: 'road' },
+              { node: wKey, cost: snap.dist * WALK_PENALTY_IN_ROAD_MODE, dist: snap.dist, type: 'walkway' }
+            );
+            mixedGraph[rSeg.keyA].push({ node: bridgeKey, cost: dA, dist: dA, type: 'road' });
+            mixedGraph[rSeg.keyB].push({ node: bridgeKey, cost: dB, dist: dB, type: 'road' });
+            mixedGraph[wKey].push({ node: bridgeKey, cost: snap.dist * WALK_PENALTY_IN_ROAD_MODE, dist: snap.dist, type: 'walkway' });
+          }
+        });
+      });
+
+      isPathsLoaded = true;
+      checkInitialDataReady();
+    },
+    error: function(err) {
+      console.error('Error loading Paths sheet:', err);
+      isPathsLoaded = true;
+      checkInitialDataReady();
+    }
+  });
+
+  function createCustomPoiMarker(category) {
+    let bgColor = '#ef4444';
+    let svgIcon = `<path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.55 3.89 3.54 4.26V22h2.92v-8.74C11.45 12.89 13 11.12 13 9V2h-2v7zm7-7v7h2V2h-2zm1 9.2c-1.66 0-3 1.34-3 3v8.8h6V15.2c0-1.66-1.34-3-3-3z"/>`;
+
+    const cat = (category || '').toLowerCase();
+    if (cat.includes('washroom')) {
+      bgColor = '#2563eb';
+      svgIcon = `<path d="M9 22h6V12H9v10zm3-19a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm-5 7h10c.55 0 1 .45 1 1v6h-2v6h-2v-6h-2v6H9v-6H7v-6c0-.55.45-1 1-1z"/>`;
+    } else if (cat.includes('clickable') || cat.includes('iconic')) {
+      bgColor = '#8b5cf6';
+      svgIcon = `<circle cx="12" cy="12" r="3.2"/><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/>`;
+    } else if (cat.includes('store') || cat.includes('convenience')) {
+      bgColor = '#10b981';
+      svgIcon = `<path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>`;
+    } else if (cat.includes('fest') || cat.includes('venue') || cat.includes('event')) {
+      bgColor = '#f59e0b';
+      svgIcon = `<path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>`;
+    } else if (cat.includes('parking')) {
+      bgColor = '#4f46e5';
+      svgIcon = `<path d="M13 3H6v18h4v-6h3c3.31 0 6-2.69 6-6s-2.69-6-6-6zm.2 8H10V7h3.2c1.1 0 2 .9 2 2s-.9 2-2 2z"/>`;
+    } else if (cat.includes('golf') || cat.includes('cart')) {
+      bgColor = '#0d9488';
+      svgIcon = `<path d="M5 5h10v2H7v4h9.5l1.5 3.5V17h-1.2a2.5 2.5 0 0 1-4.6 0H8.8a2.5 2.5 0 0 1-4.6 0H3v-4l2-4V5zm1.5 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm8 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2zM7 7v4h7.2l-1-4H7z"/>`;
+    }
+
+    const html = `
+      <div style="position: relative; width: 34px; height: 42px; display: flex; align-items: center; justify-content: center;">
+        <svg width="34" height="42" viewBox="0 0 34 42" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 3px 6px rgba(0,0,0,0.3));">
+          <path d="M17 0C7.61116 0 0 7.61116 0 17C0 29.75 17 42 17 42C17 42 34 29.75 34 17C34 7.61116 26.3888 0 17 0Z" fill="${bgColor}"/>
+          <circle cx="17" cy="16" r="11" fill="white"/>
+        </svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="${bgColor}" style="position: absolute; top: 8px; left: 9px;">
+          ${svgIcon}
+        </svg>
+      </div>
+    `;
+ 
+    return L.divIcon({
+      className: 'custom-poi-icon',
+      html: html,
+      iconSize: [34, 42],
+      iconAnchor: [17, 42],
+      popupAnchor: [0, -40]
+    });
+  }
+
+  function filterNearMe(category, isInitialAutoLoad = false) {
+    activeNearMeCategory = category;
+    clearMarkers();
+
+    if (!isInitialAutoLoad) {
+      logBehaviorEvent('NEAR_ME_PILL', category, '', 'Near Me');
+    }
+
+    document.querySelectorAll('#nearMePillsGrid .nearme-pill').forEach(pill => {
+      pill.classList.toggle('active', pill.dataset.category === category);
+    });
+
+    if (typeof isNearMeLoaded !== 'undefined' && !isNearMeLoaded) {
+      window.nearMeLoadToken = startCancellableLoader(true, true);
+      return;
+    }
+
+    const items = allNearMeItems.filter(item => {
+      return (item.Category || '').trim().toLowerCase() === category.trim().toLowerCase();
+    });
+
+    items.forEach(loc => {
+      const lat = parseFloat(loc.Latitude);
+      const lng = parseFloat(loc.Longitude);
+
+      if (!isNaN(lat) && !isNaN(lng)) {
+        const poiIcon = createCustomPoiMarker(loc.Category || category);
+        const marker = L.marker([lat, lng], { icon: poiIcon, interactive: true });
+
+        const isSaved = isLocationSaved(loc.Loc_ID);
+
+        const safeDetailsForAttr = escapeJsAttr(loc.Details);
+        const safeNameForAttr = escapeJsAttr(loc.Room_Name || loc.Loc_ID);
+        const safeFloorForAttr = escapeJsAttr(loc.Floor || 'Ground Floor');
+        
+        const popupContent = `
+          <div>
+            <div class="popup-header">
+              <span class="badge-location"><span class="badge-dot"></span> ${loc.Category || category}</span>
+            </div>
+            
+            <h2 class="popup-title">${loc.Room_Name || loc.Loc_ID}</h2>
+            <div class="popup-subtitle">${loc.Floor || 'Ground Floor'} ${loc.Details ? `• ${loc.Details}` : ''}</div>
+        
+            <div class="popup-actions">
+              <a href="javascript:void(0)" onclick="getDirections(${lat}, ${lng}, '${safeNameForAttr}', 'Near Me')" class="btn-open-maps">
+                Directions
+              </a>
+              
+              <button id="heartBtn_${loc.Loc_ID}" class="btn-square btn-heart ${isSaved ? 'saved' : ''}" onclick="toggleSaveLocation({id:'${loc.Loc_ID}', type:'NEAR_ME', name:'${safeNameForAttr}', category:'${loc.Category || category}', floor:'${safeFloorForAttr}', details:'${safeDetailsForAttr}', lat:${lat}, lng:${lng}})" title="Save Location">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+              </button>
+        
+              <button class="btn-square" onclick="copyRoomUrl(this, '${loc.Loc_ID}')" title="Share Link">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="18" cy="5" r="3"></circle>
+                  <circle cx="6" cy="12" r="3"></circle>
+                  <circle cx="18" cy="19" r="3"></circle>
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+        marker.bindPopup(popupContent, { autoPan: false });
+        marker.addTo(map);
+        activeMarkers.push(marker);
+      }
+    });
+
+    function applyUserPosition(uLat, uLng, isFallback = false) {
+      if (getActivePageName() !== 'Near Me') return;
+      if (userLocationMarker) map.removeLayer(userLocationMarker);
+      userLocationMarker = L.marker([uLat, uLng], {
+        icon: L.divIcon({
+          className: 'user-dot',
+          html: `<div style="background:${isFallback ? '#64748b' : '#2563eb'}; width:16px; height:16px; border-radius:50%; border:3px solid white; box-shadow:0 0 10px rgba(0,0,0,0.3);"></div>`
+        })
+      }).addTo(map);
+
+      map.flyTo([uLat, uLng], 17, {
+        animate: true,
+        duration: 0.6
+      });
+    }
+
+    const nearMeSnapToken = startCancellableLoader(false, false);
+    resolveStartLocation({ showLoader: false, alertOnOutside: false, token: nearMeSnapToken }).then(({ coords, usedFallback, cancelled }) => {
+      if (cancelled || nearMeSnapToken !== activeLoaderToken) return;
+      applyUserPosition(coords[0], coords[1], usedFallback);
+    });
+  }
+
+  /* MATH UTILITIES FOR ROUTING */
+  function getHaversineDistance(lat1, lon1, lat2, lon2) {
+    const R = 6371e3;
+    const φ1 = lat1 * Math.PI/180;
+    const φ2 = lat2 * Math.PI/180;
+    const Δφ = (lat2-lat1) * Math.PI/180;
+    const Δλ = (lon2-lon1) * Math.PI/180;
+    const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) + Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ/2) * Math.sin(Δλ/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+  }
+
+  function snapPointToSegment(P, A, B) {
+    const lat0 = A[0] * Math.PI / 180;
+    const kx = Math.cos(lat0) * 111320; 
+    const ky = 111000;
+    const px = (P[1] - A[1]) * kx;
+    const py = (P[0] - A[0]) * ky;
+    const bx = (B[1] - A[1]) * kx;
+    const by = (B[0] - A[0]) * ky;
+    const magAB2 = bx*bx + by*by;
+    let u = magAB2 === 0 ? 0 : (px*bx + py*by) / magAB2;
+    
+    if (u < 0) u = 0;
+    if (u > 1) u = 1;
+    const projX = A[1] + (u * (B[1] - A[1]));
+    const projY = A[0] + (u * (B[0] - A[0]));
+    
+    const dist = getHaversineDistance(P[0], P[1], projY, projX);
+    return { point: [projY, projX], dist: dist, u: u };
+  }
+
+  function findBestSnap(point, segments) {
+    let best = null;
+    let minDist = Infinity;
+    segments.forEach(seg => {
+      const res = snapPointToSegment(point, seg.A, seg.B);
+      if (res.dist < minDist) {
+        minDist = res.dist;
+        best = { ...res, seg: seg };
+      }
+    });
+    return best;
+  }
+
+  function runDijkstraTyped(startKey, endKey, graph) {
+    const costs = {};
+    const prev = {};
+    const prevEdge = {};
+    const queue = [];
+
+    for (let v in graph) {
+      costs[v] = Infinity;
+      prev[v] = null;
+      prevEdge[v] = null;
+    }
+    costs[startKey] = 0;
+    queue.push({ id: startKey, cost: 0 });
+
+    while (queue.length > 0) {
+      queue.sort((a, b) => a.cost - b.cost);
+      const current = queue.shift();
+      const u = current.id;
+      if (u === endKey) break;
+      if (current.cost > costs[u]) continue;
+
+      if (graph[u]) {
+        for (let neighbor of graph[u]) {
+          const edgeCost = (typeof neighbor.cost === 'number') ? neighbor.cost : neighbor.dist;
+          const alt = costs[u] + edgeCost;
+          if (alt < costs[neighbor.node]) {
+            costs[neighbor.node] = alt;
+            prev[neighbor.node] = u;
+            prevEdge[neighbor.node] = neighbor;
+            queue.push({ id: neighbor.node, cost: alt });
+          }
+        }
+      }
+    }
+
+    const nodes = [];
+    const edges = [];
+    let curr = endKey;
+    while (curr) {
+      nodes.unshift(curr);
+      if (prevEdge[curr]) {
+        edges.unshift(prevEdge[curr]);
+      }
+      curr = prev[curr];
+    }
+
+    return (nodes.length > 1 || startKey === endKey) ? { nodes, edges } : null;
+  }
+
+  function computeSingleRoute(userP, destP, mode) {
+    const isRoadMode = (mode === 'road');
+    const baseGraph = isRoadMode ? mixedGraph : walkGraph;
+    const startSegments = isRoadMode
+      ? (roadSegments.length > 0 ? roadSegments : allPathSegments)
+      : (walkwaySegments.length > 0 ? walkwaySegments : allPathSegments);
+
+    if (Object.keys(baseGraph).length === 0 || allPathSegments.length === 0) return null;
+
+    // 1. Snap Start: prefer roads in Road mode; fall back to walkways if starting in a pedestrian zone
+    let bestS = findBestSnap(userP, startSegments);
+    if (isRoadMode && (!bestS || bestS.dist > 45) && walkwaySegments.length > 0) {
+      const walkS = findBestSnap(userP, walkwaySegments);
+      if (walkS && (!bestS || walkS.dist < bestS.dist)) bestS = walkS;
+    }
+
+    // 2. Snap Destination: ALWAYS prefer walkways first so roads never jump directly across buildings/lawns
+    let bestE = (walkwaySegments.length > 0)
+      ? findBestSnap(destP, walkwaySegments)
+      : findBestSnap(destP, allPathSegments);
+
+    // Only fall back to a road if no walkway exists within 50m of the destination
+    if ((!bestE || bestE.dist > 50) && roadSegments.length > 0) {
+      const roadE = findBestSnap(destP, roadSegments);
+      if (roadE && (!bestE || roadE.dist < bestE.dist)) bestE = roadE;
+    }
+
+    if (!bestS || !bestE) return null;
+
+    const tg = {};
+    for (let k in baseGraph) {
+      tg[k] = [...baseGraph[k]];
+    }
+
+    const kS = bestS.point[0] + "," + bestS.point[1];
+    const kE = bestE.point[0] + "," + bestE.point[1];
+    if (!tg[kS]) tg[kS] = [];
+    if (!tg[kE]) tg[kE] = [];
+
+    const penaltyMultS = (isRoadMode && bestS.seg.type !== 'road') ? 50.0 : 1.0;
+    const dSA = getHaversineDistance(bestS.point[0], bestS.point[1], bestS.seg.A[0], bestS.seg.A[1]);
+    const dSB = getHaversineDistance(bestS.point[0], bestS.point[1], bestS.seg.B[0], bestS.seg.B[1]);
+    tg[kS].push(
+      { node: bestS.seg.keyA, cost: dSA * penaltyMultS, dist: dSA, type: bestS.seg.type },
+      { node: bestS.seg.keyB, cost: dSB * penaltyMultS, dist: dSB, type: bestS.seg.type }
+    );
+    tg[bestS.seg.keyA].push({ node: kS, cost: dSA * penaltyMultS, dist: dSA, type: bestS.seg.type });
+    tg[bestS.seg.keyB].push({ node: kS, cost: dSB * penaltyMultS, dist: dSB, type: bestS.seg.type });
+
+    const penaltyMultE = (isRoadMode && bestE.seg.type !== 'road') ? 50.0 : 1.0;
+    const dEA = getHaversineDistance(bestE.point[0], bestE.point[1], bestE.seg.A[0], bestE.seg.A[1]);
+    const dEB = getHaversineDistance(bestE.point[0], bestE.point[1], bestE.seg.B[0], bestE.seg.B[1]);
+    tg[kE].push(
+      { node: bestE.seg.keyA, cost: dEA * penaltyMultE, dist: dEA, type: bestE.seg.type },
+      { node: bestE.seg.keyB, cost: dEB * penaltyMultE, dist: dEB, type: bestE.seg.type }
+    );
+    tg[bestE.seg.keyA].push({ node: kE, cost: dEA * penaltyMultE, dist: dEA, type: bestE.seg.type });
+    tg[bestE.seg.keyB].push({ node: kE, cost: dEB * penaltyMultE, dist: dEB, type: bestE.seg.type });
+
+    if (bestS.seg.keyA === bestE.seg.keyA && bestS.seg.keyB === bestE.seg.keyB) {
+      const dSE = getHaversineDistance(bestS.point[0], bestS.point[1], bestE.point[0], bestE.point[1]);
+      tg[kS].push({ node: kE, cost: dSE * penaltyMultS, dist: dSE, type: bestS.seg.type });
+      tg[kE].push({ node: kS, cost: dSE * penaltyMultS, dist: dSE, type: bestS.seg.type });
+    }
+
+    const result = runDijkstraTyped(kS, kE, tg);
+    if (!result) return null;
+
+    const coords = result.nodes.map(k => {
+      const pts = k.split(',');
+      return [parseFloat(pts[0]), parseFloat(pts[1])];
+    });
+
+    const typedSegments = [];
+    const startConnectorDist = getHaversineDistance(userP[0], userP[1], coords[0][0], coords[0][1]);
+    if (startConnectorDist > 0.5) {
+      typedSegments.push({
+        coords: [userP, coords[0]],
+        type: 'walkway',
+        dist: startConnectorDist
+      });
+    }
+
+    for (let i = 0; i < result.edges.length; i++) {
+      const edge = result.edges[i];
+      const pStart = coords[i];
+      const pEnd = coords[i + 1];
+      const segType = isRoadMode ? (edge.type || 'walkway') : 'walkway';
+      typedSegments.push({
+        coords: [pStart, pEnd],
+        type: segType,
+        dist: edge.dist
+      });
+    }
+
+    const lastNode = coords[coords.length - 1];
+    const endConnectorDist = getHaversineDistance(lastNode[0], lastNode[1], destP[0], destP[1]);
+    if (endConnectorDist > 0.5) {
+      typedSegments.push({
+        coords: [lastNode, destP],
+        type: 'walkway',
+        dist: endConnectorDist
+      });
+    }
+
+    let totalMeters = 0;
+    let roadMeters = 0;
+    let walkMeters = 0;
+
+    typedSegments.forEach(s => {
+      totalMeters += s.dist;
+      if (s.type === 'road') roadMeters += s.dist;
+      else walkMeters += s.dist;
+    });
+
+    let etaMinutes;
+    if (isRoadMode) {
+      // Campus vehicle speed ~25 km/h (~416 m/min) + walking speed (~83 m/min) for inner hostel stretch
+      etaMinutes = Math.max(1, Math.round((roadMeters / 416) + (walkMeters / 83)) + 1);
+    } else {
+      etaMinutes = Math.max(1, Math.round(totalMeters / 83) + 2);
+    }
+
+    const allLatLngs = [userP, ...coords, destP];
+
+    return {
+      mode,
+      typedSegments,
+      allLatLngs,
+      totalMeters,
+      roadMeters,
+      walkMeters,
+      etaMinutes
+    };
+  }
+
+  function renderSelectedRouteMode(mode, shouldFitBounds = false) {
+    const routeData = calculatedRoutes[mode];
+    if (!routeData) return;
+
+    currentTravelMode = mode;
+
+    if (currentRouteLayer) {
+      if (Array.isArray(currentRouteLayer)) {
+        currentRouteLayer.forEach(l => map.removeLayer(l));
+      } else {
+        map.removeLayer(currentRouteLayer);
+      }
+      currentRouteLayer = null;
+    }
+
+    // Group consecutive segments of identical type ('road' vs 'walkway') for clean rendering
+    const mergedGroups = [];
+    routeData.typedSegments.forEach(seg => {
+      const lastGroup = mergedGroups[mergedGroups.length - 1];
+      if (lastGroup && lastGroup.type === seg.type) {
+        lastGroup.coords.push(seg.coords[1]);
+      } else {
+        mergedGroups.push({
+          type: seg.type,
+          coords: [seg.coords[0], seg.coords[1]]
+        });
+      }
+    });
+
+    const layers = [];
+    mergedGroups.forEach(group => {
+      if (group.type === 'road') {
+        // Solid thin road line with subtle white border
+        const roadCasing = L.polyline(group.coords, {
+          color: '#ffffff',
+          weight: 7,
+          opacity: 0.95,
+          lineCap: 'round',
+          lineJoin: 'round',
+          renderer: canvasRenderer
+        });
+        const roadCore = L.polyline(group.coords, {
+          color: '#3b82f6',
+          weight: 4,
+          opacity: 1,
+          lineCap: 'round',
+          lineJoin: 'round',
+          renderer: canvasRenderer
+        });
+        roadCasing.addTo(map);
+        roadCore.addTo(map);
+        layers.push(roadCasing, roadCore);
+      } else {
+        // Dotted walkway line
+        const dotWeight = 5;
+        const borderThickness = 1.5;
+        const whiteWeight = dotWeight + (borderThickness * 2);
+        const whiteBorderLayer = L.polyline(group.coords, {
+          color: '#ffffff',
+          weight: whiteWeight,
+          opacity: 1,
+          dashArray: '1, 10',
+          lineCap: 'round',
+          lineJoin: 'round',
+          renderer: canvasRenderer
+        });
+        const blueDotLayer = L.polyline(group.coords, {
+          color: '#3b82f6',
+          weight: dotWeight,
+          opacity: 1,
+          dashArray: '1, 10',
+          lineCap: 'round',
+          lineJoin: 'round',
+          renderer: canvasRenderer
+        });
+        whiteBorderLayer.addTo(map);
+        blueDotLayer.addTo(map);
+        layers.push(whiteBorderLayer, blueDotLayer);
+      }
+    });
+
+    currentRouteLayer = layers;
+
+    // Update Bottom Navigation Sheet UI
+    const destNameEl = document.getElementById('navSheetDestName');
+    const etaEl = document.getElementById('navSheetEta');
+    const distEl = document.getElementById('navSheetDist');
+    const modeLabelEl = document.getElementById('navSheetModeLabel');
+    const walkBtn = document.getElementById('btnModeWalk');
+    const roadBtn = document.getElementById('btnModeRoad');
+    const golfCartWrapper = document.getElementById('golfCartWrapper');
+    const golfCartPopover = document.getElementById('golfCartPopover');
+
+    if (destNameEl && activeDestination) {
+      destNameEl.textContent = stripHtml(activeDestination.name || 'Destination');
+    }
+    if (etaEl) {
+      etaEl.textContent = `${routeData.etaMinutes} Minutes`;
+    }
+    if (distEl) {
+      const kmVal = (routeData.totalMeters / 1000).toFixed(1);
+      distEl.textContent = `(${kmVal}Km)`;
+    }
+    if (modeLabelEl) {
+      modeLabelEl.textContent = (mode === 'road') ? 'By Road' : 'By Walk';
+    }
+    if (walkBtn) {
+      walkBtn.classList.toggle('active', mode === 'walk');
+      walkBtn.disabled = !calculatedRoutes.walk;
+    }
+    if (roadBtn) {
+      roadBtn.classList.toggle('active', mode === 'road');
+      roadBtn.disabled = !calculatedRoutes.road;
+    }
+    if (golfCartWrapper) {
+      golfCartWrapper.style.display = (mode === 'road') ? 'block' : 'none';
+    }
+    if (golfCartPopover) {
+      golfCartPopover.classList.remove('show');
+    }
+
+    const navSheet = document.getElementById('routeNavSheet');
+    if (navSheet) {
+      navSheet.style.display = 'flex';
+      document.body.classList.add('nav-sheet-open');
+    }
+
+    if (shouldFitBounds && routeData.allLatLngs.length > 0) {
+      const routeBounds = L.latLngBounds(routeData.allLatLngs);
+      map.fitBounds(routeBounds, {
+        paddingTopLeft: [45, 130],
+        paddingBottomRight: [45, 210]
+      });
+    }
+  }
+
+  function switchTravelMode(mode) {
+    if (!calculatedRoutes[mode]) return;
+    logBehaviorEvent('TRAVEL_MODE_SWITCHED', mode.toUpperCase(), activeDestination ? activeDestination.name : '', getActivePageName());
+    renderSelectedRouteMode(mode, false);
+  }
+
+  function toggleGolfCartPopover(event) {
+    if (event) event.stopPropagation();
+    const pop = document.getElementById('golfCartPopover');
+    if (pop) {
+      pop.classList.toggle('show');
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#golfCartWrapper')) {
+      const pop = document.getElementById('golfCartPopover');
+      if (pop) pop.classList.remove('show');
+    }
+    if (!e.target.closest('#directionsTopBar')) {
+      hideDirSuggestions();
+    }
+  });
+
+  // =================================================
+  // TOP DIRECTIONS ISLAND: SEARCH, SWAP, MAP PICKER
+  // =================================================
+  function syncDirectionsInputsUI() {
+    const srcInput = document.getElementById('dirSourceInput');
+    const destInput = document.getElementById('dirDestInput');
+    const srcWrap = document.getElementById('dirSourceWrap');
+    const destWrap = document.getElementById('dirDestWrap');
+
+    if (srcInput) {
+      const srcText = navSource ? stripHtml(navSource.name) : '';
+      srcInput.value = srcText;
+      srcInput.classList.toggle('is-my-loc', Boolean(navSource && navSource.isCurrentLocation));
+      if (srcWrap) srcWrap.classList.toggle('has-value', srcText.length > 0);
+    }
+
+    if (destInput) {
+      const destText = activeDestination ? stripHtml(activeDestination.name) : '';
+      destInput.value = destText;
+      destInput.classList.toggle('is-my-loc', Boolean(activeDestination && activeDestination.isCurrentLocation));
+      if (destWrap) destWrap.classList.toggle('has-value', destText.length > 0);
+    }
+  }
+
+  function enterDirectionsMode() {
+    isNavigationActive = true;
+    const dirBar = document.getElementById('directionsTopBar');
+    const controls = document.getElementById('controls');
+    const nearMeBar = document.getElementById('nearMeBar');
+    const bottomNav = document.getElementById('bottomNav');
+
+    if (dirBar) dirBar.style.display = 'flex';
+    if (controls) controls.style.display = 'none';
+    if (nearMeBar) nearMeBar.style.display = 'none';
+    if (bottomNav) bottomNav.style.display = 'none';
+    syncDirectionsInputsUI();
+
+    if (!window.history.state || !window.history.state.inNavigation) {
+      window.history.pushState({ ...(window.history.state || {}), inNavigation: true }, '', window.location.href);
+    }
+  }
+
+  function exitDirectionsMode(targetTabOverride = null) {
+    isNavigationActive = false;
+    activeDirSearchField = null;
+    const dirBar = document.getElementById('directionsTopBar');
+    const controls = document.getElementById('controls');
+    const nearMeBar = document.getElementById('nearMeBar');
+    const bottomNav = document.getElementById('bottomNav');
+
+    if (dirBar) dirBar.style.display = 'none';
+    if (bottomNav && !isTourActive) bottomNav.style.display = 'flex';
+    hideDirSuggestions();
+
+    const activeNavBtn = document.querySelector('#bottomNav .nav-tab.active');
+    const activeTab = (
+      targetTabOverride ||
+      (activeNavBtn ? activeNavBtn.id.replace('tab', '') : getActivePageName())
+    ).toLowerCase();
+    if (controls) {
+      controls.style.display = (activeTab === 'home') ? 'block' : 'none';
+    }
+    if (nearMeBar) {
+      nearMeBar.style.display = (activeTab === 'near me' || activeTab === 'nearme') ? 'flex' : 'none';
+    }
+
+    if (window.history.state && window.history.state.inNavigation) {
+      const cleanState = { ...window.history.state };
+      delete cleanState.inNavigation;
+      window.history.replaceState(cleanState, '', window.location.href);
+    }
+  }
+
+  function getCombinedSearchablePlaces() {
+    const combined = [];
+
+    allRooms.forEach(r => {
+      const lat = parseFloat(r.Latitude);
+      const lng = parseFloat(r.Longitude);
+      if (isNaN(lat) || isNaN(lng)) return;
+
+      const isPlace = isPlaceCategory(r);
+      const buildingName = r.Building ? r.Building.trim() : '';
+      const displayRoomNum = r.Room_Number || r['Room Number'] || '';
+      const roomName = r.Room_Name || '';
+      const roomId = r.Room_ID || '';
+
+      const primaryLabel = isPlace
+        ? (roomName || displayRoomNum || roomId || '')
+        : (displayRoomNum || roomName || roomId || '');
+
+      if (!primaryLabel) return;
+
+      const subtextLabel = isPlace
+        ? (stripHtml(r.Floor) || r.Category || 'Campus Place')
+        : (buildingName || stripHtml(r.Floor) || 'Room');
+
+      const searchBlob = normalizeText(`${displayRoomNum} ${roomName} ${roomId} ${buildingName}`);
+
+      combined.push({
+        sourceType: 'ROOM',
+        primaryLabel: stripHtml(primaryLabel),
+        subtextLabel: subtextLabel,
+        searchBlob: searchBlob,
+        lat: lat,
+        lng: lng
+      });
+    });
+
+    allNearMeItems.forEach(loc => {
+      const lat = parseFloat(loc.Latitude);
+      const lng = parseFloat(loc.Longitude);
+      if (isNaN(lat) || isNaN(lng)) return;
+
+      const name = loc.Room_Name || loc.Loc_ID || '';
+      if (!name) return;
+
+      const category = (loc.Category || 'Near Me').trim();
+      const floor = stripHtml(loc.Floor);
+      const subtextLabel = floor ? `${category} • ${floor}` : category;
+      const searchBlob = normalizeText(`${name} ${loc.Loc_ID || ''} ${category} ${loc.Details || ''}`);
+
+      combined.push({
+        sourceType: 'NEAR_ME',
+        primaryLabel: stripHtml(name),
+        subtextLabel: subtextLabel,
+        searchBlob: searchBlob,
+        lat: lat,
+        lng: lng
+      });
+    });
+
+    return combined;
+  }
+
+  function handleDirFieldFocus(field) {
+    activeDirSearchField = field;
+    const input = document.getElementById(field === 'source' ? 'dirSourceInput' : 'dirDestInput');
+    if (input) {
+      input.select();
+    }
+    renderDirSuggestions(field, '');
+  }
+
+  function handleDirFieldInput(field) {
+    activeDirSearchField = field;
+    const input = document.getElementById(field === 'source' ? 'dirSourceInput' : 'dirDestInput');
+    const wrap = document.getElementById(field === 'source' ? 'dirSourceWrap' : 'dirDestWrap');
+    const val = input ? input.value : '';
+
+    if (input) input.classList.remove('is-my-loc');
+    if (wrap) wrap.classList.toggle('has-value', val.trim().length > 0);
+
+    renderDirSuggestions(field, val.trim());
+  }
+
+  function clearDirField(field) {
+    const input = document.getElementById(field === 'source' ? 'dirSourceInput' : 'dirDestInput');
+    const wrap = document.getElementById(field === 'source' ? 'dirSourceWrap' : 'dirDestWrap');
+    if (input) {
+      input.value = '';
+      input.classList.remove('is-my-loc');
+      input.focus();
+    }
+    if (wrap) wrap.classList.remove('has-value');
+    activeDirSearchField = field;
+    renderDirSuggestions(field, '');
+  }
+
+  function hideDirSuggestions() {
+    const box = document.getElementById('dirSuggestionsBox');
+    if (box) box.style.display = 'none';
+  }
+
+  function renderDirSuggestions(field, rawQuery) {
+    const box = document.getElementById('dirSuggestionsBox');
+    if (!box) return;
+
+    const cleanQuery = normalizeText(rawQuery);
+    const allPlaces = getCombinedSearchablePlaces();
+
+    const matches = cleanQuery
+      ? allPlaces.filter(p => p.searchBlob.includes(cleanQuery))
+      : allPlaces;
+
+    box.innerHTML = '';
+
+    // 1. "Your location" option (always first)
+    const myLocItem = document.createElement('div');
+    myLocItem.className = 'suggestion-item dir-suggestion-special';
+    myLocItem.innerHTML = `
+      <span class="dir-suggestion-icon">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+          <circle cx="12" cy="12" r="7.5"></circle>
+        </svg>
+      </span>
+      <span>Your location</span>
+    `;
+    myLocItem.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      selectDirYourLocation(field);
+    });
+    box.appendChild(myLocItem);
+
+    // 2. "Choose on map" option (always second)
+    const pickMapItem = document.createElement('div');
+    pickMapItem.className = 'suggestion-item dir-suggestion-special map-pick';
+    pickMapItem.innerHTML = `
+      <span class="dir-suggestion-icon pin">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+        </svg>
+      </span>
+      <span>Choose on map</span>
+    `;
+    pickMapItem.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      hideDirSuggestions();
+      const input = document.getElementById(field === 'source' ? 'dirSourceInput' : 'dirDestInput');
+      if (input) input.blur();
+      openManualLocationPicker(field);
+    });
+    box.appendChild(pickMapItem);
+
+    // 3. Combined Rooms + Near Me locations
+    matches.forEach(place => {
+      const item = document.createElement('div');
+      item.className = 'suggestion-item';
+      item.innerHTML = `
+        <span><b>${place.primaryLabel}</b></span>
+        ${place.subtextLabel ? `<span class="room-subtext">${place.subtextLabel}</span>` : ''}
+      `;
+      item.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        selectDirPlace(field, {
+          lat: place.lat,
+          lng: place.lng,
+          name: place.primaryLabel,
+          isCurrentLocation: false
+        });
+      });
+      box.appendChild(item);
+    });
+
+    box.style.display = 'block';
+  }
+
+  function handleDirFieldKeyDown(event, field) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      const input = document.getElementById(field === 'source' ? 'dirSourceInput' : 'dirDestInput');
+      const rawQuery = input ? input.value.trim() : '';
+      const cleanQuery = normalizeText(rawQuery);
+
+      if (!cleanQuery || cleanQuery === 'yourlocation' || cleanQuery === 'mylocation') {
+        selectDirYourLocation(field);
+        return;
+      }
+
+      const allPlaces = getCombinedSearchablePlaces();
+      const exact = allPlaces.find(p => normalizeText(p.primaryLabel) === cleanQuery);
+      const partial = exact || allPlaces.find(p => p.searchBlob.includes(cleanQuery));
+
+      if (partial) {
+        selectDirPlace(field, {
+          lat: partial.lat,
+          lng: partial.lng,
+          name: partial.primaryLabel,
+          isCurrentLocation: false
+        });
+      } else {
+        alert('No matching location found.');
+      }
+    }
+  }
+
+  async function selectDirYourLocation(field) {
+    hideDirSuggestions();
+    const input = document.getElementById(field === 'source' ? 'dirSourceInput' : 'dirDestInput');
+    if (input) input.blur();
+
+    const opToken = startCancellableLoader(false, false);
+    const { coords, cancelled } = await resolveStartLocation({
+      showLoader: true,
+      alertOnOutside: true,
+      token: opToken
+    });
+    if (cancelled || opToken !== activeLoaderToken) return;
+
+    const myLocEndpoint = {
+      lat: coords[0],
+      lng: coords[1],
+      name: 'Your location',
+      isCurrentLocation: true
+    };
+
+    if (field === 'source') {
+      navSource = myLocEndpoint;
+    } else {
+      activeDestination = myLocEndpoint;
+      updateDestinationPinMarker(myLocEndpoint);
+    }
+
+    syncDirectionsInputsUI();
+
+    if (navSource && activeDestination) {
+      calculateAndDrawRoute([navSource.lat, navSource.lng], [activeDestination.lat, activeDestination.lng], activeDestination.name, opToken);
+    } else {
+      finishCancellableLoader(opToken);
+    }
+  }
+
+  function selectDirPlace(field, endpoint) {
+    hideDirSuggestions();
+    const input = document.getElementById(field === 'source' ? 'dirSourceInput' : 'dirDestInput');
+    if (input) input.blur();
+
+    if (field === 'source') {
+      navSource = endpoint;
+    } else {
+      activeDestination = endpoint;
+      updateDestinationPinMarker(endpoint);
+    }
+
+    syncDirectionsInputsUI();
+
+    if (navSource && activeDestination) {
+      calculateAndDrawRoute([navSource.lat, navSource.lng], [activeDestination.lat, activeDestination.lng], activeDestination.name);
+    }
+  }
+
+  function clearAllNonDestinationMarkers(keepEndpoint) {
+    if (destinationRouteMarker) {
+      map.removeLayer(destinationRouteMarker);
+      destinationRouteMarker = null;
+    }
+    activeMarkers = activeMarkers.filter(m => {
+      if (!m.getLatLng || !keepEndpoint) {
+        map.removeLayer(m);
+        return false;
+      }
+      const ll = m.getLatLng();
+      const isMatch = Math.abs(ll.lat - keepEndpoint.lat) < 1e-6 && Math.abs(ll.lng - keepEndpoint.lng) < 1e-6;
+      if (!isMatch) {
+        map.removeLayer(m);
+        return false;
+      }
+      return true;
+    });
+  }
+
+  function updateDestinationPinMarker(destEndpoint) {
+    clearAllNonDestinationMarkers(destEndpoint);
+    if (!destEndpoint) return;
+
+    // Only drop a blue destination pointer if there isn't already a marker at the destination
+    const hasExistingAtDest = activeMarkers.some(m => {
+      if (!m.getLatLng) return false;
+      const ll = m.getLatLng();
+      return Math.abs(ll.lat - destEndpoint.lat) < 1e-6 && Math.abs(ll.lng - destEndpoint.lng) < 1e-6;
+    });
+
+    if (!hasExistingAtDest) {
+      destinationRouteMarker = L.marker([destEndpoint.lat, destEndpoint.lng], { interactive: true }).addTo(map);
+    }
+  }
+
+  function swapNavigationEndpoints() {
+    if (!navSource && !activeDestination) return;
+
+    const prevSource = navSource ? { ...navSource } : null;
+    const prevDest = activeDestination ? { ...activeDestination } : null;
+
+    navSource = prevDest;
+    activeDestination = prevSource;
+
+    // Remove the old destination pointer and place a single pointer ONLY on the new destination
+    updateDestinationPinMarker(activeDestination);
+    syncDirectionsInputsUI();
+    hideDirSuggestions();
+
+    logBehaviorEvent('DIRECTIONS_SWAPPED', `${navSource ? navSource.name : ''} -> ${activeDestination ? activeDestination.name : ''}`, '', getActivePageName());
+
+    if (navSource && activeDestination) {
+      calculateAndDrawRoute([navSource.lat, navSource.lng], [activeDestination.lat, activeDestination.lng], activeDestination.name);
+    }
+  }
+
+  function closeRouteNavigation(resetDestination = true, targetTabOverride = null) {
+    if (currentRouteLayer) {
+      if (Array.isArray(currentRouteLayer)) {
+        currentRouteLayer.forEach(l => map.removeLayer(l));
+      } else {
+        map.removeLayer(currentRouteLayer);
+      }
+      currentRouteLayer = null;
+    }
+    if (userLocationMarker) {
+      map.removeLayer(userLocationMarker);
+      userLocationMarker = null;
+    }
+
+    const navSheet = document.getElementById('routeNavSheet');
+    if (navSheet) navSheet.style.display = 'none';
+    document.body.classList.remove('nav-sheet-open');
+
+    const pop = document.getElementById('golfCartPopover');
+    if (pop) pop.classList.remove('show');
+
+    document.getElementById('centerCrosshair').style.display = 'none';
+    document.getElementById('manualPickerUI').style.display = 'none';
+
+    calculatedRoutes = { walk: null, road: null };
+    currentTravelMode = 'walk';
+    if (resetDestination) {
+      const lastDest = activeDestination ? { ...activeDestination } : null;
+      activeDestination = null;
+      navSource = null;
+      exitDirectionsMode(targetTabOverride);
+
+      // Leave ONLY ONE pointer at the latest destination picked when staying on the same tab
+      if (lastDest && !targetTabOverride) {
+        updateDestinationPinMarker(lastDest);
+        const existingAtDest = activeMarkers.find(m => {
+          if (!m.getLatLng) return false;
+          const ll = m.getLatLng();
+          return Math.abs(ll.lat - lastDest.lat) < 1e-6 && Math.abs(ll.lng - lastDest.lng) < 1e-6;
+        });
+        if (existingAtDest && existingAtDest.getPopup && existingAtDest.getPopup()) {
+          existingAtDest.openPopup();
+        }
+      }
+    }
+  }
+
+  window.addEventListener('popstate', (event) => {
+    const path = window.location.pathname.replace('/', '').toLowerCase();
+    const targetTab = ['nearme', 'tour', 'saved', 'about'].includes(path) ? path : 'home';
+
+    if (isLoaderVisible) {
+      cancelActiveLoaderOperation();
+      switchTab(targetTab, false);
+      return;
+    }
+
+    if (isNavigationActive) {
+      closeRouteNavigation(true, targetTab);
+      switchTab(targetTab, false);
+      return;
+    }
+
+    if (isTourActive) {
+      exitCampusTour();
+      return;
+    }
+
+    if (['nearme', 'tour', 'saved', 'about'].includes(path)) {
+      switchTab(path, false);
+      return;
+    }
+
+    const wasOnHome = document.getElementById('tabHome')?.classList.contains('active');
+    switchTab('home', false);
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (!urlParams.has('room')) {
+      clearMarkers();
+      const searchInput = document.getElementById('search');
+      if (searchInput) searchInput.value = '';
+      hideSuggestions();
+      if (wasOnHome) {
+        map.flyTo([22.44645, 88.30245], 19, { animate: true, duration: 1.2 });
+      }
+    } else {
+      const roomParam = urlParams.get('room');
+      const searchInput = document.getElementById('search');
+      if (searchInput) searchInput.value = roomParam;
+
+      const found = findLocationByParam(roomParam);
+      if (found && found.source === 'NEAR_ME') {
+        openNearMeItemFromUrl(found.item, true);
+      } else {
+        performSearch(true, found ? found.item : null);
+      }
+    }
+  });
+
+  function populateBuildingDropdown() {
+    const menu = document.getElementById('buildingDropdownMenu');
+    const currentVal = document.getElementById('buildingFilter').value || 'ALL';
+    if (!menu) return;
+
+    menu.innerHTML = '';
+
+    const buildings = [...new Set(
+      allRooms
+        .filter(r => !isPlaceCategory(r) && r.Building)
+        .map(r => r.Building.trim())
+        .filter(Boolean)
+    )];
+
+    const options = [
+      { value: 'ALL', label: 'Pick a building', isDefault: true },
+      ...buildings.map(b => ({ value: b, label: b, isDefault: false }))
+    ];
+
+    options.forEach(opt => {
+      const item = document.createElement('div');
+      const isSelected = currentVal === opt.value;
+      item.className = `building-option-item ${opt.isDefault ? 'default-option' : ''} ${isSelected && !opt.isDefault ? 'selected' : ''}`;
+      item.innerHTML = `
+        <span>${opt.label}</span>
+        ${isSelected && !opt.isDefault ? '<span>✓</span>' : ''}
+      `;
+      item.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectBuilding(opt.value);
+      });
+      menu.appendChild(item);
+    });
+  }
+
+  function toggleBuildingDropdown(event) {
+    if (event) event.stopPropagation();
+    const menu = document.getElementById('buildingDropdownMenu');
+    if (!menu) return;
+
+    const isOpen = menu.style.display === 'block';
+    hideSuggestions();
+    menu.style.display = isOpen ? 'none' : 'block';
+  }
+
+  function hideBuildingDropdown() {
+    const menu = document.getElementById('buildingDropdownMenu');
+    if (menu) menu.style.display = 'none';
+  }
+
+  function selectBuilding(buildingValue) {
+    const hiddenInput = document.getElementById('buildingFilter');
+    const filterBtn = document.getElementById('buildingFilterBtn');
+    const searchInput = document.getElementById('search');
+
+    hiddenInput.value = buildingValue;
+
+    const isFiltered = buildingValue && buildingValue !== 'ALL';
+    if (filterBtn) {
+      filterBtn.classList.toggle('active', isFiltered);
+      filterBtn.title = isFiltered ? `Building: ${buildingValue}` : 'Pick a building';
+    }
+    if (searchInput) {
+      searchInput.value = '';
+      searchInput.placeholder = isFiltered ? `Search in ${buildingValue}...` : 'Search your room no/name...';
+    }
+
+    populateBuildingDropdown();
+    hideBuildingDropdown();
+    handleBuildingChange();
+  }
+
+  function clearMarkers(targetTabOverride = null) {
+    activeMarkers.forEach(m => map.removeLayer(m));
+    activeMarkers = [];
+    if (destinationRouteMarker) {
+      map.removeLayer(destinationRouteMarker);
+      destinationRouteMarker = null;
+    }
+    closeRouteNavigation(true, targetTabOverride);
+  }
+
+  function normalizeText(text) {
+    return text ? text.toString().toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+  }
+
+  function resetUrlToHome() {
+    const cleanUrl = `${window.location.origin}${window.location.pathname}`;
+    window.history.replaceState({ path: cleanUrl }, '', cleanUrl);
+  }
+
+  function copyRoomUrl(btn, roomId) {
+    const shareUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(roomId)}`;
+    
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        showCopyFeedback(btn);
+      }).catch(() => {
+        fallbackCopyText(shareUrl, btn);
+      });
+    } else {
+      fallbackCopyText(shareUrl, btn);
+    }
+  }
+
+  function fallbackCopyText(text, btn) {
+    const textArea = document.createElement("textarea");
+    textArea.value = text;
+    textArea.style.position = "fixed";
+    textArea.style.opacity = "0";
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    try {
+      document.execCommand('copy');
+      showCopyFeedback(btn);
+    } catch (err) {
+      prompt("Copy this link:", text);
+    }
+    document.body.removeChild(textArea);
+  }
+
+  function showCopyFeedback(btn) {
+    const originalHTML = btn.innerHTML;
+    btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+    
+    setTimeout(() => {
+      btn.innerHTML = originalHTML;
+    }, 2000);
+  }
+
+  function findLocationByParam(roomParam) {
+    if (!roomParam) return null;
+    const cleanParam = normalizeText(roomParam);
+
+    const matchedRoom = allRooms.find(r =>
+      normalizeText(r.Room_ID) === cleanParam ||
+      normalizeText(r.Room_Number || r['Room Number']) === cleanParam ||
+      normalizeText(r.Room_Name) === cleanParam
+    );
+    if (matchedRoom) {
+      return { source: 'ROOM', item: matchedRoom };
+    }
+
+    const matchedNearMe = allNearMeItems.find(n =>
+      normalizeText(n.Loc_ID) === cleanParam ||
+      normalizeText(n.Room_Name) === cleanParam
+    );
+    if (matchedNearMe) {
+      return { source: 'NEAR_ME', item: matchedNearMe };
+    }
+
+    const partialRoom = allRooms.find(r =>
+      normalizeText(r.Room_Name).includes(cleanParam) ||
+      normalizeText(r.Room_Number || r['Room Number']).includes(cleanParam)
+    );
+    if (partialRoom) {
+      return { source: 'ROOM', item: partialRoom };
+    }
+
+    const partialNearMe = allNearMeItems.find(n =>
+      normalizeText(n.Room_Name).includes(cleanParam)
+    );
+    if (partialNearMe) {
+      return { source: 'NEAR_ME', item: partialNearMe };
+    }
+
+    return null;
+  }
+
+  function openNearMeItemFromUrl(loc, fromUrl = false) {
+    const lat = parseFloat(loc.Latitude);
+    const lng = parseFloat(loc.Longitude);
+    if (isNaN(lat) && isNaN(lng)) return;
+
+    const category = (loc.Category || activeNearMeCategory || '').trim();
+    if (category) {
+      activeNearMeCategory = category;
+      document.querySelectorAll('#nearMePillsGrid .nearme-pill').forEach(pill => {
+        pill.classList.toggle('active', pill.dataset.category.trim().toLowerCase() === category.toLowerCase());
+      });
+    }
+
+    clearMarkers();
+    const locId = loc.Loc_ID || loc.Room_Name || 'Location';
+    const titleText = loc.Room_Name || loc.Loc_ID || 'Location';
+    const poiIcon = createCustomPoiMarker(category);
+    const marker = L.marker([lat, lng], { icon: poiIcon, interactive: true }).addTo(map);
+    activeMarkers.push(marker);
+
+    const isSaved = isLocationSaved(locId);
+    const safeDetailsForAttr = escapeJsAttr(loc.Details);
+    const safeNameForAttr = escapeJsAttr(titleText);
+    const safeFloorForAttr = escapeJsAttr(loc.Floor || 'Ground Floor');
+    const safeCatAttr = escapeJsAttr(category);
+
+    const popupContent = `
+      <div>
+        <div class="popup-header">
+          <span class="badge-location"><span class="badge-dot"></span> ${category || 'Location'}</span>
+        </div>
+        
+        <h2 class="popup-title">${titleText}</h2>
+        <div class="popup-subtitle">${loc.Floor || 'Ground Floor'} ${loc.Details ? `• ${loc.Details}` : ''}</div>
+    
+        <div class="popup-actions">
+          <a href="javascript:void(0)" onclick="getDirections(${lat}, ${lng}, '${safeNameForAttr}', 'Near Me')" class="btn-open-maps">
+            Directions
+          </a>
+          
+          <button id="heartBtn_${locId}" class="btn-square btn-heart ${isSaved ? 'saved' : ''}" onclick="toggleSaveLocation({id:'${escapeJsAttr(locId)}', type:'NEAR_ME', name:'${safeNameForAttr}', category:'${safeCatAttr}', floor:'${safeFloorForAttr}', details:'${safeDetailsForAttr}', lat:${lat}, lng:${lng}})" title="Save Location">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </button>
+    
+          <button class="btn-square" onclick="copyRoomUrl(this, '${escapeJsAttr(locId)}')" title="Share Link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    `;
+
+    marker.bindPopup(popupContent, { autoPan: false });
+    const zoomLevel = 20;
+    marker.openPopup();
+
+    const targetPoint = map.project([lat, lng], zoomLevel);
+    const offsetPoint = L.point(targetPoint.x, targetPoint.y - 100);
+    const offsetLatLng = map.unproject(offsetPoint, zoomLevel);
+    map.flyTo(offsetLatLng, zoomLevel, {
+      animate: true,
+      duration: 1.0,
+      easeLinearity: 0.25
+    });
+
+    if (!fromUrl) {
+      const newUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(locId)}`;
+      window.history.replaceState({ path: newUrl }, '', newUrl);
+    }
+  }
+
+  function checkUrlSearchParam(forceRun = false) {
+    const navEntries = performance.getEntriesByType('navigation');
+    if (navEntries.length > 0 && navEntries[0].type === 'reload') {
+      resetUrlToHome();
+      return;
+    }
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomParam = urlParams.get('room');
+    if (!roomParam) return;
+
+    if (!forceRun && (!isRoomsLoaded || !isNearMeLoaded || !isPathsLoaded || !isTourLoaded)) {
+      return;
+    }
+
+    const searchInput = document.getElementById('search');
+    const found = findLocationByParam(roomParam);
+
+    if (found && found.source === 'ROOM') {
+      const matchedRoom = found.item;
+      if (searchInput) {
+        searchInput.value = matchedRoom.Room_Number || matchedRoom['Room Number'] || matchedRoom.Room_Name || roomParam;
+      }
+      performSearch(true, matchedRoom);
+    } else if (found && found.source === 'NEAR_ME') {
+      openNearMeItemFromUrl(found.item, true);
+    } else {
+      if (searchInput) searchInput.value = roomParam;
+      performSearch(true);
+    }
+  }
+
+  function handleBuildingChange() {
+    const selectedBuilding = document.getElementById('buildingFilter').value;
+    if (!selectedBuilding || selectedBuilding === "") return;
+    const freshCsvUrl = roomsCsvUrl + '&t=' + new Date().getTime();
+    const buildingPoints = [];
+    Papa.parse(freshCsvUrl, {
+      download: true,
+      header: true,
+      skipEmptyLines: true,
+      step: function(row) {
+        const room = row.data;
+        const isPlace = isPlaceCategory(room);
+        if (selectedBuilding === "ALL" || (!isPlace && room.Building === selectedBuilding)) {
+          const lat = parseFloat(room.Latitude);
+          const lng = parseFloat(room.Longitude);
+          if (!isNaN(lat) && !isNaN(lng)) {
+            buildingPoints.push([lat, lng]);
+          }
+        }
+      },
+      complete: function() {
+        if (buildingPoints.length > 0) {
+          const bounds = L.latLngBounds(buildingPoints);
+          map.flyToBounds(bounds, {
+            padding: [30, 30],
+            maxZoom: 19,
+            duration: 1.2
+          });
+        }
+      }
+    });
+  }
+
+  function handleSearchInput() {
+    hideBuildingDropdown();
+    const selectedBuilding = document.getElementById('buildingFilter').value;
+    const rawQuery = document.getElementById('search').value.trim();
+    const cleanQuery = normalizeText(rawQuery);
+    const box = document.getElementById('suggestionsBox');
+    
+    const buildingRooms = allRooms.filter(r => {
+      if (isPlaceCategory(r)) {
+        return selectedBuilding === 'ALL';
+      }
+      if (!r.Building) return false;
+      return selectedBuilding === 'ALL' || r.Building.trim() === selectedBuilding;
+    });  
+
+    const matches = buildingRooms.filter(r => {
+      if (!cleanQuery) return true;
+      const roomNum = normalizeText(r.Room_Number || r['Room Number']);
+      const roomName = normalizeText(r.Room_Name);
+      const roomId = normalizeText(r.Room_ID);
+      return roomNum.includes(cleanQuery) || roomName.includes(cleanQuery) || roomId.includes(cleanQuery);
+    });
+
+    if (matches.length === 0) {
+      hideSuggestions();
+      return;
+    }
+
+    box.innerHTML = '';
+    matches.forEach(room => {
+      const item = document.createElement('div');
+      item.className = 'suggestion-item';
+      
+      const isPlace = isPlaceCategory(room);
+      const buildingName = room.Building ? room.Building.trim() : '';
+      const displayRoomNum = room.Room_Number || room['Room Number'] || '';
+      const primaryLabel = isPlace
+        ? (room.Room_Name || displayRoomNum || room.Room_ID || '')
+        : (displayRoomNum || room.Room_Name || '');
+      const subtextLabel = isPlace
+        ? (stripHtml(room.Floor) || 'Place')
+        : buildingName;
+
+      item.innerHTML = `
+        <span><b>${primaryLabel}</b></span>
+        ${subtextLabel ? `<span class="room-subtext">${subtextLabel}</span>` : ''}
+      `;
+      
+      item.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        const searchInput = document.getElementById('search');
+        searchInput.value = primaryLabel;
+        searchInput.blur();
+        hideSuggestions();
+        performSearch(false, room);
+      });
+      box.appendChild(item);
+    });
+    box.style.display = 'block';
+  }
+
+  function hideSuggestions() {
+    document.getElementById('suggestionsBox').style.display = 'none';
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.search-wrapper')) {
+      hideSuggestions();
+    }
+    if (!e.target.closest('.building-filter-wrapper')) {
+      hideBuildingDropdown();
+    }
+  });
+
+  function handleKeyPress(event) {
+    if (event.key === 'Enter') {
+      hideSuggestions();
+      performSearch();
+    }
+  }
+
+  function buildLocationMarkerAndPopup(room) {
+    const lat = parseFloat(room.Latitude);
+    const lng = parseFloat(room.Longitude);
+    if (isNaN(lat) || isNaN(lng)) return null;
+
+    const isPlace = isPlaceCategory(room);
+    const roomNo = room.Room_Number || room['Room Number'] || room.Room_No || room.Room || '';
+    const titleText = room.Room_Name || roomNo || room.Room_ID || 'Location';
+    const roomId = room.Room_ID || roomNo || titleText;
+    const categoryLabel = room.Category || 'Location';
+    const buildingName = room.Building ? room.Building.trim() : '';
+    const floorHtml = room.Floor ? room.Floor.trim() : '';
+    const detailsHtml = room.Details ? room.Details.trim() : '';
+
+    let subtitleHtml = '';
+    if (isPlace) {
+      const parts = [];
+      if (floorHtml) parts.push(floorHtml);
+      if (detailsHtml) parts.push(detailsHtml);
+      subtitleHtml = parts.length > 0 ? parts.join(' • ') : 'Campus Building';
+    } else {
+      const parts = [];
+      parts.push(buildingName || 'N/A');
+      parts.push(floorHtml || 'N/A');
+      if (detailsHtml) parts.push(detailsHtml);
+      subtitleHtml = parts.join(' • ');
+    }
+
+    const safeNameAttr = escapeJsAttr(titleText);
+    const safeCatAttr = escapeJsAttr(categoryLabel);
+    const safeBuildingAttr = escapeJsAttr(isPlace ? '' : (buildingName || 'N/A'));
+    const safeFloorAttr = escapeJsAttr(floorHtml || (isPlace ? 'Campus Building' : 'N/A'));
+    const safeDetailsAttr = escapeJsAttr(detailsHtml);
+
+    const marker = L.marker([lat, lng], { interactive: true });
+    const isSaved = isLocationSaved(roomId);
+
+    const popupContent = `
+      <div>
+        <div class="popup-header">
+          <span class="badge-location"><span class="badge-dot"></span> ${categoryLabel}</span>
+        </div>
+        
+        <h2 class="popup-title">${titleText}</h2>
+        <div class="popup-subtitle">${subtitleHtml}</div>
+        <div class="popup-actions">
+          <a href="javascript:void(0)" onclick="getDirections(${lat}, ${lng}, '${safeNameAttr}', 'Home')" class="btn-open-maps">
+            Directions
+          </a>
+          
+          <button id="heartBtn_${roomId}" class="btn-square btn-heart ${isSaved ? 'saved' : ''}" onclick="toggleSaveLocation({id:'${escapeJsAttr(roomId)}', type:'ROOM', name:'${safeNameAttr}', category:'${safeCatAttr}', building:'${safeBuildingAttr}', floor:'${safeFloorAttr}', details:'${safeDetailsAttr}', lat:${lat}, lng:${lng}})" title="Save Location">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </button>
+
+          <button class="btn-square" onclick="copyRoomUrl(this, '${escapeJsAttr(roomId)}')" title="Share Link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    `;
+
+    marker.bindPopup(popupContent, { autoPan: false });
+    return { marker, lat, lng, roomId, titleText };
+  }
+
+  function openLocationMarkerAndPopup(room, fromUrl = false) {
+    clearMarkers();
+    const built = buildLocationMarkerAndPopup(room);
+    if (!built) return;
+
+    const { marker, lat, lng, roomId, titleText } = built;
+    marker.addTo(map);
+    activeMarkers.push(marker);
+
+    if (!fromUrl) {
+      logBehaviorEvent('SEARCH_LOCATION', titleText, room.Building || room.Category || 'Campus', 'Home');
+    }
+
+    const zoomLevel = 20;
+    marker.openPopup();
+
+    const targetPoint = map.project([lat, lng], zoomLevel);
+    const offsetPoint = L.point(targetPoint.x, targetPoint.y - 100);
+    const offsetLatLng = map.unproject(offsetPoint, zoomLevel);
+    map.flyTo(offsetLatLng, zoomLevel, {
+      animate: true,
+      duration: 1.0,
+      easeLinearity: 0.25
+    });
+
+    if (!fromUrl) {
+      const newUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(roomId)}`;
+      window.history.pushState({ path: newUrl }, '', newUrl);
+    }
+  }
+
+  function performSearch(fromUrl = false, preselectedRoom = null) {
+    trackEvent('room_searched');
+    const rawQuery = document.getElementById('search').value.trim();
+    const cleanQuery = normalizeText(rawQuery);
+    
+    if (!cleanQuery && !preselectedRoom) {
+      alert("Please enter a room number or name!");
+      return;
+    }
+
+    if (preselectedRoom) {
+      openLocationMarkerAndPopup(preselectedRoom, fromUrl);
+      return;
+    }
+
+    const selectedBuilding = fromUrl ? 'ALL' : document.getElementById('buildingFilter').value;
+
+    // Fast path using already-loaded allRooms if available
+    if (allRooms && allRooms.length > 0) {
+      let matched = allRooms.filter(room => {
+        const isPlace = isPlaceCategory(room);
+        if (selectedBuilding !== 'ALL' && (isPlace || room.Building !== selectedBuilding)) return false;
+
+        const roomNum = normalizeText(room.Room_Number || room['Room Number']);
+        const roomName = normalizeText(room.Room_Name);
+        const roomId = normalizeText(room.Room_ID);
+
+        if (fromUrl) {
+          return roomId === cleanQuery || roomNum === cleanQuery || roomName === cleanQuery;
+        }
+        return roomNum.includes(cleanQuery) || roomName.includes(cleanQuery) || roomId.includes(cleanQuery);
+      });
+
+      if (matched.length === 0 && fromUrl) {
+        matched = allRooms.filter(room => {
+          const roomNum = normalizeText(room.Room_Number || room['Room Number']);
+          const roomName = normalizeText(room.Room_Name);
+          return roomNum.includes(cleanQuery) || roomName.includes(cleanQuery);
+        });
+      }
+
+      if (matched.length > 0) {
+        if (matched.length === 1) {
+          openLocationMarkerAndPopup(matched[0], fromUrl);
+        } else {
+          clearMarkers();
+          const matchedPoints = [];
+          matched.forEach(room => {
+            const built = buildLocationMarkerAndPopup(room);
+            if (built) {
+              built.marker.addTo(map);
+              activeMarkers.push(built.marker);
+              matchedPoints.push([built.lat, built.lng]);
+            }
+          });
+          if (!fromUrl) {
+            logBehaviorEvent('SEARCH_LOCATION', rawQuery, `${matched.length} Matches`, 'Home');
+            const firstId = matched[0].Room_ID || matched[0].Room_Number || matched[0].Room_Name || rawQuery;
+            const newUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(firstId)}`;
+            window.history.pushState({ path: newUrl }, '', newUrl);
+          }
+          if (matchedPoints.length > 0) {
+            map.flyToBounds(L.latLngBounds(matchedPoints), { padding: [50, 50], maxZoom: 19, duration: 1.0 });
+          }
+        }
+        return;
+      }
+    }
+
+    // Fallback CSV stream search if not yet loaded
+    clearMarkers();
+    const freshCsvUrl = roomsCsvUrl + '&t=' + new Date().getTime();
+    let foundCount = 0;
+    const matchedPoints = [];
+    let firstMatchedId = null;
+    let firstMatchedTitle = null;
+    let firstMatchedBuilding = null;
+
+    Papa.parse(freshCsvUrl, {
+      download: true,
+      header: true,
+      skipEmptyLines: true,
+      step: function(row) {
+        const room = row.data;
+        const isPlace = isPlaceCategory(room);
+        if (selectedBuilding !== "ALL" && (isPlace || room.Building !== selectedBuilding)) return;
+
+        const roomNum = normalizeText(room.Room_Number || room['Room Number']);
+        const roomName = normalizeText(room.Room_Name);
+        const roomId = normalizeText(room.Room_ID);
+
+        const isMatch = fromUrl
+          ? (roomId === cleanQuery || roomNum === cleanQuery || roomName === cleanQuery)
+          : (roomNum.includes(cleanQuery) || roomName.includes(cleanQuery) || roomId.includes(cleanQuery));
+
+        if (isMatch) {
+          const built = buildLocationMarkerAndPopup(room);
+          if (built) {
+            foundCount++;
+            if (!firstMatchedId) {
+              firstMatchedId = built.roomId;
+              firstMatchedTitle = built.titleText;
+              firstMatchedBuilding = room.Building || room.Category || 'Campus';
+            }
+            built.marker.addTo(map);
+            activeMarkers.push(built.marker);
+            matchedPoints.push([built.lat, built.lng]);
+            if (foundCount === 1) {
+              const zoomLevel = 20;
+              built.marker.openPopup();
+              const targetPoint = map.project([built.lat, built.lng], zoomLevel);
+              const offsetPoint = L.point(targetPoint.x, targetPoint.y - 100);
+              const offsetLatLng = map.unproject(offsetPoint, zoomLevel);
+              map.flyTo(offsetLatLng, zoomLevel, {
+                animate: true,
+                duration: 1.0,
+                easeLinearity: 0.25
+              });
+            }
+          }
+        }
+      },
+      complete: function() {
+        if (foundCount === 0) {
+          if (fromUrl) {
+            resetUrlToHome();
+          } else {
+            alert(`No room matching "${rawQuery}" found.`);
+          }
+        } else {
+          if (!fromUrl) {
+            logBehaviorEvent('SEARCH_LOCATION', firstMatchedTitle || rawQuery, firstMatchedBuilding || 'Campus', 'Home');
+            if (firstMatchedId) {
+              const newUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(firstMatchedId)}`;
+              window.history.pushState({ path: newUrl }, '', newUrl);
+            }
+          }
+          if (foundCount > 1) {
+            const bounds = L.latLngBounds(matchedPoints);
+            map.flyToBounds(bounds, { padding: [50, 50], maxZoom: 19, duration: 1.0 });
+          }
+        }
+      }
+    });
+  }
+
+  // --- ROUTING ENGINE ---
+  async function getDirections(destLat, destLng, destName = 'Destination', sourcePageOverride = null) {
+    trackEvent('get_directions_clicked');
+    map.closePopup();
+
+    const cleanDest = stripHtml(destName) || 'Destination';
+    const sourceTab = sourcePageOverride || getActivePageName();
+    logBehaviorEvent('GET_DIRECTIONS', cleanDest, '', sourceTab);
+
+    activeDestination = { lat: destLat, lng: destLng, name: cleanDest, isCurrentLocation: false };
+    navSource = { lat: IIM_CENTRE[0], lng: IIM_CENTRE[1], name: 'Your location', isCurrentLocation: true };
+    enterDirectionsMode();
+    updateDestinationPinMarker(activeDestination);
+
+    const opToken = startCancellableLoader(false, false);
+
+    const { coords, usedFallback, cancelled } = await resolveStartLocation({
+      showLoader: true,
+      alertOnOutside: true,
+      token: opToken
+    });
+
+    if (cancelled || opToken !== activeLoaderToken) return;
+
+    if (usedFallback) {
+      finishCancellableLoader(opToken);
+      openManualLocationPicker('source');
+    } else {
+      navSource = { lat: coords[0], lng: coords[1], name: 'Your location', isCurrentLocation: true };
+      syncDirectionsInputsUI();
+      calculateAndDrawRoute(coords, [destLat, destLng], cleanDest, opToken);
+    }
+  }
+
+  function openManualLocationPicker(targetField = 'source') {
+    manualPickerTarget = targetField;
+    const labelEl = document.getElementById('manualPickerLabel');
+    if (labelEl) {
+      labelEl.textContent = (targetField === 'dest')
+        ? 'Move the map to set your destination'
+        : 'Move the map to set your start position';
+    }
+    document.getElementById('centerCrosshair').style.display = 'flex';
+    document.getElementById('manualPickerUI').style.display = 'flex';
+  }
+
+  function confirmManualLocation() {
+    document.getElementById('centerCrosshair').style.display = 'none';
+    document.getElementById('manualPickerUI').style.display = 'none';
+
+    const center = map.getCenter();
+    const pickedLat = center.lat;
+    const pickedLng = center.lng;
+
+    if (manualPickerTarget === 'dest') {
+      activeDestination = {
+        lat: pickedLat,
+        lng: pickedLng,
+        name: 'Pinned Destination',
+        isCurrentLocation: false
+      };
+      updateDestinationPinMarker(activeDestination);
+    } else {
+      navSource = {
+        lat: pickedLat,
+        lng: pickedLng,
+        name: 'Pinned Start',
+        isCurrentLocation: false
+      };
+    }
+
+    syncDirectionsInputsUI();
+
+    if (navSource && activeDestination) {
+      calculateAndDrawRoute([navSource.lat, navSource.lng], [activeDestination.lat, activeDestination.lng], activeDestination.name);
+    }
+  }
+
+  function cancelManualLocation() {
+    document.getElementById('centerCrosshair').style.display = 'none';
+    document.getElementById('manualPickerUI').style.display = 'none';
+    if (!calculatedRoutes.walk && !calculatedRoutes.road) {
+      closeRouteNavigation(true);
+    }
+  }
+
+  function calculateAndDrawRoute(userP, destP, destName = 'Destination', opToken = null) {
+    if (opToken !== null && opToken !== activeLoaderToken) return;
+    if (opToken !== null) finishCancellableLoader(opToken);
+
+    if (Object.keys(walkGraph).length === 0 && Object.keys(mixedGraph).length === 0) {
+      alert("Campus pathways are still loading. Please try again in a second.");
+      return;
+    }
+
+    const walkRoute = computeSingleRoute(userP, destP, 'walk');
+    const roadRoute = computeSingleRoute(userP, destP, 'road');
+
+    if (!walkRoute && !roadRoute) {
+      alert("No connected path found.");
+      return;
+    }
+
+    calculatedRoutes = {
+      walk: walkRoute,
+      road: roadRoute
+    };
+
+    if (userLocationMarker) map.removeLayer(userLocationMarker);
+    userLocationMarker = L.marker(userP, {
+      icon: L.divIcon({
+        className: 'user-dot',
+        html: `<div style="background:#2563eb; width:16px; height:16px; border-radius:50%; border:3px solid white; box-shadow:0 0 10px rgba(0,0,0,0.3);"></div>`
+      })
+    }).addTo(map);
+
+    // Ensure destination marker is placed if not already on map
+    if (activeDestination) {
+      updateDestinationPinMarker(activeDestination);
+    }
+
+    if (!isNavigationActive) {
+      enterDirectionsMode();
+    } else {
+      syncDirectionsInputsUI();
+    }
+
+    // Default to Walk mode whenever a new route starts
+    const defaultMode = walkRoute ? 'walk' : 'road';
+    renderSelectedRouteMode(defaultMode, true);
+  }
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').then(reg => {
+        console.log('Service Worker registered:', reg.scope);
+      }).catch(err => {
+        console.log('Service Worker registration failed:', err);
+      });
+    });
+  }
+</script>
+</body>
+</html>
