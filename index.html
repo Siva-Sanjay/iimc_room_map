@@ -2954,7 +2954,7 @@
     });
   }
 
-  function startGuidedTour(categoryName) {
+  function startGuidedTour(categoryName,fromUrl = false) {
     currentTourStops = allTourItems
       .filter(i => (i.Category || '').trim() === categoryName)
       .sort((a, b) => parseInt(a.Sno || 0) - parseInt(b.Sno || 0));
@@ -2972,6 +2972,13 @@
     };
 
     window.history.pushState({ inActiveTour: true }, '', window.location.href);
+
+    const tourUrl = `${window.location.origin}/tour?tour=${encodeURIComponent(categoryName)}`;
+    if (!fromUrl) {
+      window.history.pushState({ inActiveTour: true, tour: categoryName }, '', tourUrl);
+    } else {
+      window.history.replaceState({ inActiveTour: true, tour: categoryName }, '', tourUrl);
+    }
 
     document.getElementById('bottomNav').classList.add('tour-hidden');
     document.getElementById('nearMeBar').style.display = 'none';
@@ -3074,6 +3081,7 @@
     document.getElementById('bottomNav').classList.remove('tour-hidden');
 
     clearMarkers();
+    window.history.replaceState({ tab: 'tour' }, '', '/tour');
     switchTab('tour');
   }
 
@@ -5099,7 +5107,28 @@ ASSEMBLE!!`
       resetUrlToHome();
       return;
     }
+
     const urlParams = new URLSearchParams(window.location.search);
+
+    // 1. Check for individual Tour deep link (?tour=...)
+    const tourParam = urlParams.get('tour');
+    if (tourParam) {
+      if (!forceRun && !isTourLoaded) {
+        return;
+      }
+
+      const cleanTour = normalizeText(tourParam);
+      const matchedItem = allTourItems.find(
+        item => normalizeText(item.Category) === cleanTour
+      );
+
+      if (matchedItem) {
+        startGuidedTour(matchedItem.Category.trim(), true);
+        return;
+      }
+    }
+
+    // 2. Existing Room / Near Me deep link (?room=...)
     const roomParam = urlParams.get('room');
     if (!roomParam) return;
 
@@ -5123,7 +5152,7 @@ ASSEMBLE!!`
       performSearch(true);
     }
   }
-
+  
   function handleBuildingChange() {
     const selectedBuilding = document.getElementById('buildingFilter').value;
     if (!selectedBuilding || selectedBuilding === "") return;
