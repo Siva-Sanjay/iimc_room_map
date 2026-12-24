@@ -3235,6 +3235,8 @@ ASSEMBLE!!`
 
   // MAP INITIALIZATION
   const canvasRenderer = L.canvas({ padding: 0.5 });
+  
+  const iimcMaxBounds = L.latLngBounds(campusBounds).pad(0.15);
 
   const map = L.map('map', { 
     zoomControl: false, 
@@ -3242,7 +3244,11 @@ ASSEMBLE!!`
     renderer: canvasRenderer,
     rotate: true,
     touchRotate: false,
-    rotateControl: false
+    rotateControl: false,
+    minZoom: 16,             // Prevents zooming out beyond the campus view
+    maxZoom: 21,             // Matches your tile layer's max zoom
+    maxBounds: iimcMaxBounds,
+    maxBoundsViscosity: 1.0
   }).setView([22.444948, 88.302142], 18);
 
   const campusBorderLayer = L.polygon(campusBounds, {
