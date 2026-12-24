@@ -21,7 +21,7 @@
       "purpose": "any maskable"
     },
     {
-      "src": "icons/app_icon.svg",
+      "src": "icons/app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
