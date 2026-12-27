@@ -3532,6 +3532,7 @@ ASSEMBLE!!`
   let userLocationMarker = null;
   let destinationRouteMarker = null;
   let activeDestination = null;
+  let faintRoadsLayer = L.layerGroup().addTo(map);
 
   // TOP NAVIGATION ISLAND STATE
   let isNavigationActive = false;
@@ -3738,6 +3739,18 @@ ASSEMBLE!!`
           const coords = JSON.parse(row.Coordinates_JSON);
           const rawType = (row.Path_Type || row['Path_Type'] || 'walkway').trim().toLowerCase();
           const pathType = (rawType === 'road') ? 'road' : 'walkway';
+
+          if (pathType === 'road') {  // persistent road drawing
+            L.polyline(coords, {
+              color: '#ffffff',
+              weight: 3,
+              opacity: 0.22,
+              lineCap: 'round',
+              lineJoin: 'round',
+              interactive: false,
+              renderer: canvasRenderer
+            }).addTo(faintRoadsLayer);
+          }
 
           for (let i = 0; i < coords.length - 1; i++) {
             const p1 = coords[i];
