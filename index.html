@@ -3717,6 +3717,27 @@ ASSEMBLE!!`
     }
   });
 
+  // road smoothening on the map
+  function smoothRoadCoords(coords, iterations = 2) {
+  if (!Array.isArray(coords) || coords.length < 3) return coords;
+  let pts = coords;
+
+  for (let iter = 0; iter < iterations; iter++) {
+    const next = [pts[0]]; // keep start point anchored
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [lat1, lng1] = pts[i];
+      const [lat2, lng2] = pts[i + 1];
+      // Cut corners at 25% and 75% along each segment
+      next.push([lat1 * 0.75 + lat2 * 0.25, lng1 * 0.75 + lng2 * 0.25]);
+      next.push([lat1 * 0.25 + lat2 * 0.75, lng1 * 0.25 + lng2 * 0.75]);
+    }
+    next.push(pts[pts.length - 1]); // keep end point anchored
+    pts = next;
+  }
+
+  return pts;
+}
+
   // PARSE PATHWAYS SHEET (Path_Type: 'walkway' | 'road')
   Papa.parse(pathsCsvUrl, {
     download: true,
@@ -3741,9 +3762,10 @@ ASSEMBLE!!`
           const pathType = (rawType === 'road') ? 'road' : 'walkway';
 
           if (pathType === 'road') {  // persistent road drawing
-            L.polyline(coords, {
+            const smoothedCoords = smoothRoadCoords(coords, 2);
+            L.polyline(smoothedCoords, {
               color: '#ffffff',
-              weight: 3,
+              weight: 6,
               opacity: 0.22,
               lineCap: 'round',
               lineJoin: 'round',
