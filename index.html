@@ -2315,7 +2315,7 @@
   }
 
   // Haptic feedback helper (silently ignored on unsupported devices)
-  function triggerHaptic(pattern = 10) {
+  function triggerHaptic(pattern = 30) {
     if ('vibrate' in navigator) {
       try {
         navigator.vibrate(pattern);
@@ -2327,6 +2327,15 @@
   // 📊 CUSTOM GOOGLE SHEETS ANALYTICS LOGGER
   // ==========================================
   const ANALYTICS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyWa1KFB_GYx5eEfOU7MwgNIGjffYc8gAFItINk1czves7vJMT0tIXd5REntF02tiCPBw/exec';
+
+  function getOrCreateDeviceId() {
+    let did = localStorage.getItem('joka_device_id');
+    if (!did) {
+      did = 'DEV-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+      localStorage.setItem('joka_device_id', did);
+    }
+    return did;
+  }
 
   function getOrCreateSessionId() {
     let sid = sessionStorage.getItem('joka_session_id');
@@ -2359,6 +2368,7 @@
   function logBehaviorEvent(eventType, targetName, metadata = '', sourcePage = null, useBeacon = false) {
     const payload = JSON.stringify({
       type: 'EVENT',
+      deviceId: getOrCreateDeviceId(),
       sessionId: getOrCreateSessionId(),
       eventType: eventType,
       targetName: stripHtml(targetName),
@@ -2384,6 +2394,7 @@
   }
 
   async function logCustomAnalytics(eventType) {
+    const deviceId = getOrCreateDeviceId();
     const sessionId = getOrCreateSessionId();
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     const appMode = isStandalone ? 'PWA Standalone' : 'Web Browser';
@@ -2413,6 +2424,7 @@
 
     const payload = {
       type: 'ANALYTICS',
+      deviceId: deviceId,
       sessionId: sessionId,
       event: eventType,
       gpsCoords: gpsCoords,
@@ -2438,6 +2450,7 @@
 
     const payload = JSON.stringify({
       type: 'ANALYTICS',
+      deviceId: getOrCreateDeviceId(),
       sessionId: sessionId,
       event: 'SESSION_END'
     });
@@ -2720,11 +2733,11 @@
 
     if (index > -1) {
       saved.splice(index, 1);
-      triggerHaptic(8);
+      triggerHaptic(25);
     } else {
       locObj.savedAt = Date.now();
       saved.push(locObj);
-      triggerHaptic([10, 30, 15]);
+      triggerHaptic([35, 50, 35]);
     }
 
     localStorage.setItem('joka_saved_locations', JSON.stringify(saved));
@@ -2954,7 +2967,7 @@
     });
   }
 
-  function startGuidedTour(categoryName,fromUrl = false) {
+  function startGuidedTour(categoryName) {
     currentTourStops = allTourItems
       .filter(i => (i.Category || '').trim() === categoryName)
       .sort((a, b) => parseInt(a.Sno || 0) - parseInt(b.Sno || 0));
@@ -2972,13 +2985,6 @@
     };
 
     window.history.pushState({ inActiveTour: true }, '', window.location.href);
-
-    const tourUrl = `${window.location.origin}/tour?tour=${encodeURIComponent(categoryName)}`;
-    if (!fromUrl) {
-      window.history.pushState({ inActiveTour: true, tour: categoryName }, '', tourUrl);
-    } else {
-      window.history.replaceState({ inActiveTour: true, tour: categoryName }, '', tourUrl);
-    }
 
     document.getElementById('bottomNav').classList.add('tour-hidden');
     document.getElementById('nearMeBar').style.display = 'none';
@@ -3063,7 +3069,7 @@
 
   function navigateTourStep(direction) {
     if (!isTourActive) return;
-    triggerHaptic(12);
+    triggerHaptic(30);
     currentTourIndex = Math.max(0, currentTourIndex + direction);
     renderCurrentTourStop();
   }
@@ -3081,7 +3087,6 @@
     document.getElementById('bottomNav').classList.remove('tour-hidden');
 
     clearMarkers();
-    window.history.replaceState({ tab: 'tour' }, '', '/tour');
     switchTab('tour');
   }
 
@@ -3123,7 +3128,7 @@
     }
 
     if (pushToHistory) {
-      triggerHaptic(8);
+      triggerHaptic(25);
       const targetPath = (tabName === 'home') ? '/' : `/${tabName}`;
       const currentFullUrl = window.location.pathname + window.location.search;
       if (currentFullUrl !== targetPath) {
@@ -3243,8 +3248,6 @@ ASSEMBLE!!`
 
   // MAP INITIALIZATION
   const canvasRenderer = L.canvas({ padding: 0.5 });
-  
-  const iimcMaxBounds = L.latLngBounds(campusBounds).pad(0.15);
 
   const map = L.map('map', { 
     zoomControl: false, 
@@ -3252,11 +3255,7 @@ ASSEMBLE!!`
     renderer: canvasRenderer,
     rotate: true,
     touchRotate: false,
-    rotateControl: false,
-    minZoom: 16,             // Prevents zooming out beyond the campus view
-    maxZoom: 21,             // Matches your tile layer's max zoom
-    maxBounds: iimcMaxBounds,
-    maxBoundsViscosity: 1.0
+    rotateControl: false
   }).setView([22.444948, 88.302142], 18);
 
   const campusBorderLayer = L.polygon(campusBounds, {
@@ -3334,7 +3333,7 @@ ASSEMBLE!!`
   });
 
   function handleLocateButtonClick(btnElement) {
-    triggerHaptic(10);
+    triggerHaptic(30);
     if (!isMapCentered) {
       triggerCurrentLocation(btnElement);
       return;
@@ -3400,7 +3399,7 @@ ASSEMBLE!!`
 
   function triggerCurrentLocation(btnElement) {
     if (!navigator.geolocation) {
-      triggerHaptic([20, 40, 20]);
+      triggerHaptic([60, 50, 60]);
       alert("Geolocation is not supported by your browser.");
       return;
     }
@@ -3451,7 +3450,7 @@ ASSEMBLE!!`
         if (opToken !== activeLoaderToken) return;
         if (btnElement) btnElement.classList.remove('locating');
         finishCancellableLoader(opToken);
-        triggerHaptic([20, 40, 20]);
+        triggerHaptic([60, 50, 60]);
         alert("Could not fetch your location. Please check location permissions.");
       },
       { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
@@ -3505,7 +3504,6 @@ ASSEMBLE!!`
   preloadCampusTiles();
 
   const NEAR_ME_CATEGORIES = [
-    '⚔️Sangarsh Venues',
     '🍔 Eateries',
     '🚻 Washrooms',    
     '🏪 Stores',
@@ -3878,7 +3876,7 @@ ASSEMBLE!!`
     clearMarkers();
 
     if (!isInitialAutoLoad) {
-      triggerHaptic(6);
+      triggerHaptic(25);
       logBehaviorEvent('NEAR_ME_PILL', category, '', 'Near Me');
     }
 
@@ -4338,7 +4336,7 @@ ASSEMBLE!!`
 
   function switchTravelMode(mode) {
     if (!calculatedRoutes[mode]) return;
-    triggerHaptic(6);
+    triggerHaptic(25);
     logBehaviorEvent('TRAVEL_MODE_SWITCHED', mode.toUpperCase(), activeDestination ? activeDestination.name : '', getActivePageName());
     renderSelectedRouteMode(mode, false);
   }
@@ -4778,7 +4776,7 @@ ASSEMBLE!!`
     calculatedRoutes = { walk: null, road: null };
     currentTravelMode = 'walk';
     if (resetDestination) {
-      if (isNavigationActive) triggerHaptic(8);
+      if (isNavigationActive) triggerHaptic(25);
       const lastDest = activeDestination ? { ...activeDestination } : null;
       activeDestination = null;
       navSource = null;
@@ -4902,7 +4900,7 @@ ASSEMBLE!!`
   }
 
   function selectBuilding(buildingValue) {
-    triggerHaptic(6);
+    triggerHaptic(25);
     const hiddenInput = document.getElementById('buildingFilter');
     const filterBtn = document.getElementById('buildingFilterBtn');
     const searchInput = document.getElementById('search');
@@ -4975,7 +4973,7 @@ ASSEMBLE!!`
   }
 
   function showCopyFeedback(btn) {
-    triggerHaptic([10, 20, 10]);
+    triggerHaptic([35, 45, 35]);
     const originalHTML = btn.innerHTML;
     btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
     
@@ -5107,28 +5105,7 @@ ASSEMBLE!!`
       resetUrlToHome();
       return;
     }
-
     const urlParams = new URLSearchParams(window.location.search);
-
-    // 1. Check for individual Tour deep link (?tour=...)
-    const tourParam = urlParams.get('tour');
-    if (tourParam) {
-      if (!forceRun && !isTourLoaded) {
-        return;
-      }
-
-      const cleanTour = normalizeText(tourParam);
-      const matchedItem = allTourItems.find(
-        item => normalizeText(item.Category) === cleanTour
-      );
-
-      if (matchedItem) {
-        startGuidedTour(matchedItem.Category.trim(), true);
-        return;
-      }
-    }
-
-    // 2. Existing Room / Near Me deep link (?room=...)
     const roomParam = urlParams.get('room');
     if (!roomParam) return;
 
@@ -5152,7 +5129,7 @@ ASSEMBLE!!`
       performSearch(true);
     }
   }
-  
+
   function handleBuildingChange() {
     const selectedBuilding = document.getElementById('buildingFilter').value;
     if (!selectedBuilding || selectedBuilding === "") return;
@@ -5519,7 +5496,7 @@ ASSEMBLE!!`
 
   // --- ROUTING ENGINE ---
   async function getDirections(destLat, destLng, destName = 'Destination', sourcePageOverride = null) {
-    triggerHaptic(15);
+    triggerHaptic(35);
     trackEvent('get_directions_clicked');
     map.closePopup();
 
